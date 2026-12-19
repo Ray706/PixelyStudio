@@ -261,6 +261,16 @@ Bundled third-party material keeps its own licence. See [`THIRD-PARTY-NOTICES.md
 
 ## Version
 
-App release 2.13; project file format 2.3 (both in `version.js`). See `tasks.md` for the full change log and audit history.
+App release 2.13; project file format 2.3 (both in `version.js`). See `tasks.md` for the full change log and audit history. The WebSim project is v100. Additional revisions exist in forked Premium and Pro versions, but all revisions have been merged back in before v96.
+
+The change log is available at: 
+https://www.patreon.com/RaymondDukes/posts/pixely-studio-168907131
+
+The prompt and project history can be found at:
+https://websim.com/@RaymondDukes706/pixely-studio
+
+Hosted at:
+https://PixelyStudio.on.websim.com
+
 
 Enhancements covered in this document that are often not obvious at first glance: gradient & pattern tools, symmetry modes, custom brush library + editor, reference image overlay, palette manager (star/reorder/quantize), OKLCH/HSV color picker, recent colors, effects stack / macro recorder, effects scope (layer/frame/project) + color targeting, copy/cut/paste, resize-without-scaling, marching-ants selection, drag-to-reorder layers, and ZIP-packed sprite-sheet export (PNG + YAML sidecar).
