@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Pixely Studio - Professional browser-based pixel art editor with animation, layers, palettes, and effects.">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>Pixely Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232c3e50'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%233498db'/%3E%3Crect x='14' y='6' width='6' height='6' fill='%23e74c3c'/%3E%3Crect x='22' y='6' width='4' height='6' fill='%2327ae60'/%3E%3Crect x='6' y='14' width='6' height='6' fill='%23f39c12'/%3E%3Crect x='14' y='14' width='6' height='6' fill='%239b59b6'/%3E%3Crect x='22' y='14' width='4' height='6' fill='%23ecf0f1'/%3E%3Crect x='6' y='22' width='6' height='4' fill='%23e67e22'/%3E%3Crect x='14' y='22' width='6' height='4' fill='%231abc9c'/%3E%3Crect x='22' y='22' width='4' height='4' fill='%2334495e'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+</head>
+<body>
+    <a href="#main-canvas" class="skip-link">Skip to canvas</a>
+    <div class="studio-container">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <div class="header-left">
+                <button class="icon-btn mobile-only" id="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="left-sidebar right-sidebar">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="logo" aria-label="Pixely Studio">
+                    <i class="fas fa-paint-brush" aria-hidden="true"></i>
+                    <span class="logo-text">Pixely Studio</span>
+                </div>
+                <input type="text" class="project-title" id="project-title" value="Untitled Project" aria-label="Project title">
+                <nav class="menu-bar" aria-label="Main menu">
+                    <div class="menu-item" data-menu="file">
+                        <button class="menu-btn" type="button">File</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="edit">
+                        <button class="menu-btn" type="button">Edit</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="view">
+                        <button class="menu-btn" type="button">View</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="guides">
+                        <button class="menu-btn" type="button">Guides</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="animation">
+                        <button class="menu-btn" type="button">Animation</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="effects">
+                        <button class="menu-btn" type="button">Effects</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="export">
+                        <button class="menu-btn" type="button">Export</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                    <div class="menu-item" data-menu="help">
+                        <button class="menu-btn" type="button">Help</button>
+                        <div class="menu-dropdown" role="menu"></div>
+                    </div>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon mobile-only" id="mobile-colors-toggle" title="Colors & Layers" aria-label="Open colors and layers" aria-expanded="false" aria-controls="right-sidebar">
+                    <i class="fas fa-palette" aria-hidden="true"></i>
+                </button>
+                <button class="btn-icon" id="shortcuts-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">
+                    <i class="fas fa-keyboard" aria-hidden="true"></i>
+                </button>
+                <button class="btn-icon" id="fullscreen-btn" title="Toggle Fullscreen (F11)" aria-label="Toggle fullscreen">
+                    <i class="fas fa-expand" aria-hidden="true"></i>
+                </button>
+                <button class="btn-icon" id="panels-toggle" title="Hide panels" aria-label="Hide panels" aria-pressed="false">
+                    <span class="panels-toggle-mark" aria-hidden="true">P</span>
+                </button>
+                <button class="btn-icon" id="settings-btn" title="Settings" aria-label="Settings">
+                    <i class="fas fa-cog" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Sidebar - Tools -->
+            <aside class="sidebar left-sidebar" id="left-sidebar" role="complementary">
+                <!-- Mobile panel switcher -->
+                <div class="panel-tabs mobile-only" role="tablist">
+                    <button class="panel-tab active" data-panel="tools" role="tab">Tools</button>
+                    <button class="panel-tab" data-panel="brush" role="tab">Brush</button>
+                    <button class="panel-tab" data-panel="gradient" role="tab">Gradient</button>
+                    <button class="panel-tab" data-panel="pattern" role="tab">Pattern</button>
+                    <button class="panel-tab" data-panel="symmetry" role="tab">Symmetry</button>
+                </div>
+
+                <div class="panel-scroll">
+                <div class="panel tools-panel active" data-panel-name="tools">
+                    <h3><i class="fas fa-tools" aria-hidden="true"></i> Tools</h3>
+                    <div class="tool-grid" role="toolbar" aria-label="Drawing tools">
+                        <button class="tool-btn active" data-tool="pencil" data-cat="draw" title="Pen (P) — long-press for draw modes">
+                            <i class="fas fa-pencil-alt" aria-hidden="true"></i><span>Pen</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eraser" data-cat="draw" title="Eraser (E) — long-press for marquee delete">
+                            <i class="fas fa-eraser" aria-hidden="true"></i><span>Erase</span>
+                        </button>
+                        <button class="tool-btn" data-tool="bucket" data-cat="fill" title="Fill Bucket (G)">
+                            <i class="fas fa-fill-drip" aria-hidden="true"></i><span>Fill</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eyedropper" data-cat="fill" title="Eyedropper (I)">
+                            <i class="fas fa-eye-dropper" aria-hidden="true"></i><span>Pick</span>
+                        </button>
+                        <button class="tool-btn" data-tool="color-picker" data-cat="fill" title="Color Picker Delete (D) — long-press for more" aria-haspopup="menu">
+                            <span class="tool-icon-combo" aria-hidden="true"><i class="fas fa-eye-dropper"></i><i class="fas fa-minus tool-icon-minus"></i></span><span>Del Color</span>
+                        </button>
+                        <button class="tool-btn" data-tool="line" data-cat="shape" title="Line (L)">
+                            <i class="fas fa-slash" aria-hidden="true"></i><span>Line</span>
+                        </button>
+                        <button class="tool-btn" data-tool="rectangle" data-cat="shape" title="Rectangle (R)">
+                            <i class="far fa-square" aria-hidden="true"></i><span>Rect</span>
+                        </button>
+                        <button class="tool-btn" data-tool="filled-rectangle" data-cat="shape" title="Filled Rectangle">
+                            <i class="fas fa-square" aria-hidden="true"></i><span>Rect+</span>
+                        </button>
+                        <button class="tool-btn" data-tool="circle" data-cat="shape" title="Circle (C)">
+                            <i class="far fa-circle" aria-hidden="true"></i><span>Circle</span>
+                        </button>
+                        <button class="tool-btn" data-tool="filled-circle" data-cat="shape" title="Filled Circle">
+                            <i class="fas fa-circle" aria-hidden="true"></i><span>Circ+</span>
+                        </button>
+                        <button class="tool-btn" data-tool="move" data-cat="move" title="Move Layer Content (M)">
+                            <i class="fas fa-arrows-alt" aria-hidden="true"></i><span>Move</span>
+                        </button>
+                        <button class="tool-btn" data-tool="transform" data-cat="move" title="Transform — scale, flip, rotate (Q)">
+                            <svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="3" width="5" height="5" fill="currentColor"/><rect x="16" y="3" width="5" height="5" fill="currentColor"/><rect x="3" y="16" width="5" height="5" fill="currentColor"/><rect x="16" y="16" width="5" height="5" fill="currentColor"/></svg><span>Xform</span>
+                        </button>
+                        <button class="tool-btn" data-tool="skew" data-cat="move" title="Skew — pixel-exact shear (K)">
+                            <svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,6 21,6 16,18 3,18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/><rect x="12" y="3" width="5" height="5" fill="currentColor"/><rect x="7" y="16" width="5" height="5" fill="currentColor"/></svg><span>Skew</span>
+                        </button>
+                        <button class="tool-btn" data-tool="pan" data-cat="navigate" title="Pan Canvas (H)">
+                            <i class="fas fa-hand-paper" aria-hidden="true"></i><span>Pan</span>
+                        </button>
+                        <button class="tool-btn" data-tool="marquee-zoom" data-cat="navigate" title="Marquee Zoom (Z)">
+                            <i class="fas fa-search-plus" aria-hidden="true"></i><span>Zoom</span>
+                        </button>
+                        <button class="tool-btn" data-tool="crop" data-cat="select" title="Crop to Rectangle">
+                            <i class="fas fa-crop-alt" aria-hidden="true"></i><span>Crop</span>
+                        </button>
+                        <button class="tool-btn" data-tool="select" data-cat="select" title="Rectangle Select (S)">
+                            <i class="fas fa-vector-square" aria-hidden="true"></i><span>Select</span>
+                        </button>
+                        <button class="tool-btn" data-tool="lasso" data-cat="select" title="Lasso Select">
+                            <i class="fas fa-draw-polygon" aria-hidden="true"></i><span>Lasso</span>
+                        </button>
+                        <button class="tool-btn" data-tool="magic-wand" data-cat="select" title="Magic Wand (W)">
+                            <i class="fas fa-magic" aria-hidden="true"></i><span>Wand</span>
+                        </button>
+                        <button class="tool-btn" data-tool="spray" data-cat="paint" title="Spray Paint">
+                            <i class="fas fa-spray-can" aria-hidden="true"></i><span>Spray</span>
+                        </button>
+                        <button class="tool-btn" data-tool="blur" data-cat="paint" title="Blur">
+                            <i class="fas fa-cloud" aria-hidden="true"></i><span>Blur</span>
+                        </button>
+                        <button class="tool-btn" data-tool="smudge" data-cat="paint" title="Smudge">
+                            <i class="fas fa-hand-point-up" aria-hidden="true"></i><span>Smudge</span>
+                        </button>
+                        <button class="tool-btn" data-tool="sharpen" data-cat="paint" title="Sharpen">
+                            <i class="fas fa-adjust" aria-hidden="true"></i><span>Sharp</span>
+                        </button>
+                        <button class="tool-btn" data-tool="text" data-cat="paint" title="Text (T)">
+                            <i class="fas fa-font" aria-hidden="true"></i><span>Text</span>
+                        </button>
+                        <button class="tool-btn" data-tool="gradient" data-cat="paint" title="Gradient">
+                            <i class="fas fa-fill" aria-hidden="true"></i><span>Grad</span>
+                        </button>
+                        <button class="tool-btn" data-tool="pattern" data-cat="paint" title="Pattern Fill">
+                            <i class="fas fa-th" aria-hidden="true"></i><span>Patt</span>
+                        </button>
+                        <button class="tool-btn" data-tool="stamp" data-cat="paint" title="Stamp (Alt-click to set source)">
+                            <i class="fas fa-stamp" aria-hidden="true"></i><span>Stamp</span>
+                        </button>
+                        <button class="tool-btn" data-tool="clone" data-cat="paint" title="Clone (Alt-click to set source)">
+                            <i class="fas fa-clone" aria-hidden="true"></i><span>Clone</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel brush-panel" data-panel-name="brush">
+                    <h3><i class="fas fa-paint-brush" aria-hidden="true"></i> Brush</h3>
+                    <div class="brush-size">
+                        <label for="brush-size">Size: <span id="brush-size-value">1</span>px</label>
+                        <input type="range" id="brush-size" min="1" max="50" value="1" aria-label="Brush size">
+                    </div>
+                    <div class="brush-shapes" role="group" aria-label="Brush shape">
+                        <button class="brush-shape active" data-shape="square" title="Square"><i class="fas fa-square" aria-hidden="true"></i></button>
+                        <button class="brush-shape" data-shape="circle" title="Circle"><i class="fas fa-circle" aria-hidden="true"></i></button>
+                        <button class="brush-shape" data-shape="diamond" title="Diamond"><i class="fas fa-diamond" aria-hidden="true"></i></button>
+                        <button class="brush-shape" data-shape="cross" title="Cross"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="brush-opacity">
+                        <label for="brush-opacity">Opacity: <span id="opacity-value">100</span>%</label>
+                        <input type="range" id="brush-opacity" min="1" max="100" value="100" aria-label="Brush opacity">
+                    </div>
+                    <div class="custom-brush-options">
+                        <label for="custom-brush-rotation">Rotation:</label>
+                        <select id="custom-brush-rotation" aria-label="Custom brush rotation">
+                            <option value="0">0°</option><option value="90">90°</option>
+                            <option value="180">180°</option><option value="270">270°</option>
+                        </select>
+                        <label><input type="checkbox" id="custom-brush-flip-x"> Flip X</label>
+                        <label><input type="checkbox" id="custom-brush-flip-y"> Flip Y</label>
+                        <label for="custom-brush-spacing">Spacing:</label>
+                        <input type="range" id="custom-brush-spacing" min="1" max="8" value="1" aria-label="Custom brush spacing">
+                    </div>
+
+                    <div class="custom-brush">
+                        <h4>Custom Brush</h4>
+                        <canvas id="brush-preview" width="16" height="16" aria-label="Custom brush preview"></canvas>
+                        <div class="custom-brush-buttons">
+                            <button class="btn-small btn-wide" id="create-brush">Edit</button>
+                            <button class="btn-small btn-wide" id="load-brush">Load</button>
+                            <button class="btn-small btn-wide" id="clear-brush">Clear</button>
+                        </div>
+                        <div class="brush-library" id="brush-library" aria-label="Brush library"></div>
+                    </div>
+                </div>
+
+                <div class="panel gradient-panel" data-panel-name="gradient">
+                    <h3><i class="fas fa-fill" aria-hidden="true"></i> Gradient</h3>
+                    <div class="gradient-type" role="group" aria-label="Gradient type">
+                        <button class="gradient-btn active" data-type="linear">Linear</button>
+                        <button class="gradient-btn" data-type="radial">Radial</button>
+                        <button class="gradient-btn" data-type="angular">Angular</button>
+                    </div>
+                    <div class="gradient-stops" id="gradient-stops-container">
+                        <div class="gradient-stop">
+                            <input type="color" value="#000000" data-pos="0" aria-label="Gradient stop color 0%">
+                            <span>0%</span>
+                        </div>
+                        <div class="gradient-stop">
+                            <input type="color" value="#ffffff" data-pos="1" aria-label="Gradient stop color 100%">
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <div class="gradient-space-row">
+                        <label for="gradient-space">Color space</label>
+                        <select id="gradient-space" class="palette-select" aria-label="Gradient interpolation color space">
+                            <option value="oklch">OKLCH — uniform</option>
+                            <option value="hsv">HSV — vivid</option>
+                            <option value="linear-rgb">Linear RGB — light</option>
+                            <option value="srgb">sRGB — classic</option>
+                        </select>
+                    </div>
+                    <button class="btn-small btn-wide" id="add-gradient-stop">Add Stop</button>
+                    <button class="btn-small btn-wide" id="apply-gradient">Apply to Canvas</button>
+                </div>
+
+                <div class="panel pattern-panel" data-panel-name="pattern">
+                    <h3><i class="fas fa-th" aria-hidden="true"></i> Patterns</h3>
+                    <div class="pattern-grid">
+                        <div class="pattern-item" data-pattern="dots" title="Dots" tabindex="0">Dots</div>
+                        <div class="pattern-item" data-pattern="lines" title="Lines" tabindex="0">Lines</div>
+                        <div class="pattern-item" data-pattern="diagonal" title="Diagonal" tabindex="0">Diagonal</div>
+                        <div class="pattern-item" data-pattern="crosshatch" title="Cross" tabindex="0">Cross</div>
+                        <div class="pattern-item" data-pattern="checkers" title="Checkers" tabindex="0">Check</div>
+                        <div class="pattern-item" data-pattern="waves" title="Waves" tabindex="0">Waves</div>
+                    </div>
+                    <button class="btn-small btn-wide" id="apply-pattern">Apply Pattern</button>
+                </div>
+
+                <div class="panel symmetry-panel" data-panel-name="symmetry">
+                    <h3><i class="fas fa-clone" aria-hidden="true"></i> Symmetry</h3>
+                    <div class="symmetry-controls" role="group" aria-label="Symmetry mode">
+                        <button class="symmetry-btn active" data-symmetry="none">None</button>
+                        <button class="symmetry-btn" data-symmetry="horizontal">X-Mirror</button>
+                        <button class="symmetry-btn" data-symmetry="vertical">Y-Mirror</button>
+                        <button class="symmetry-btn" data-symmetry="both">Both</button>
+                        <button class="symmetry-btn" data-symmetry="radial">Radial</button>
+                    </div>
+                </div>
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <main class="canvas-container" role="main">
+                <div class="canvas-toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-icon" id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo"><i class="fas fa-undo" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="redo-btn" title="Redo (Ctrl+Y)" aria-label="Redo"><i class="fas fa-redo" aria-hidden="true"></i></button>
+                        <div class="separator"></div>
+                        <button class="btn-icon active" id="grid-toggle" title="Toggle Grid (`)" aria-label="Toggle grid" aria-pressed="true"><i class="fas fa-th" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="onion-skin" title="Onion Skin" aria-label="Onion skin" aria-pressed="false"><i class="fas fa-layer-group" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="reference-toggle" title="Reference Image" aria-label="Reference image" aria-pressed="false"><i class="fas fa-image" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="reference-split-toggle" title="Split reference pane" aria-label="Toggle split reference pane" aria-pressed="false"><i class="fas fa-columns" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="clear-canvas" title="Clear Canvas" aria-label="Clear canvas"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="toolbar-center">
+                        <div class="zoom-controls">
+                            <button class="btn-icon" id="zoom-out" title="Zoom Out" aria-label="Zoom out"><i class="fas fa-search-minus" aria-hidden="true"></i></button>
+                            <span id="zoom-level" aria-label="Zoom level">1600%</span>
+                            <button class="btn-icon" id="zoom-in" title="Zoom In" aria-label="Zoom in"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
+                            <button class="btn-icon" id="zoom-fit" title="Fit to View" aria-label="Fit to view"><i class="fas fa-expand-arrows-alt" aria-hidden="true"></i></button>
+                            <button class="btn-icon" id="zoom-100" title="Actual Size" aria-label="Actual size">1:1</button>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="editor-view-switcher" role="group" aria-label="Canvas view">
+                            <button type="button" class="editor-view-button active" data-editor-view="frames" aria-pressed="true">Frames</button>
+                            <button type="button" class="editor-view-button" data-editor-view="spritesheet" aria-pressed="false" hidden>Sheet</button>
+                            <button type="button" class="editor-view-button" data-editor-view="grid3x3" aria-pressed="false" hidden>3×3</button>
+                        </div>
+                        <div class="canvas-size-display">
+                            <span id="canvas-dimensions" aria-label="Canvas dimensions">32×32</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-area" id="canvas-area">
+                    <div class="split-reference-layout" id="split-reference-layout">
+                    <div class="split-artwork-pane" id="split-artwork-pane">
+                    <div class="canvas-wrapper" id="canvas-wrapper">
+                        <div class="canvas-ruler-corner" aria-hidden="true"></div>
+                        <canvas id="top-ruler" class="canvas-ruler canvas-ruler-top" aria-label="Top ruler. Drag into the canvas to add a vertical guide" title="Drag into the canvas to place a vertical guide"></canvas>
+                        <canvas id="left-ruler" class="canvas-ruler canvas-ruler-left" aria-label="Left ruler. Drag into the canvas to add a horizontal guide" title="Drag into the canvas to place a horizontal guide"></canvas>
+                        <canvas id="checker-canvas" width="32" height="32"></canvas>
+                        <canvas id="reference-canvas" width="32" height="32"></canvas>
+                        <canvas id="main-canvas" width="32" height="32" tabindex="0" aria-label="Drawing canvas"></canvas>
+                        <canvas id="preview-canvas" width="32" height="32"></canvas>
+                        <canvas id="grid-canvas" width="32" height="32"></canvas>
+                        <canvas id="overlay-canvas" width="32" height="32"></canvas>
+                        <div id="guide-layer" class="guide-layer" aria-label="Canvas guides"></div>
+                    </div>
+                    </div>
+                    <button class="reference-splitter" id="reference-splitter" type="button" aria-label="Resize reference pane" title="Drag or use arrow keys to resize reference pane"></button>
+                    <aside class="reference-split-pane" id="reference-split-pane" aria-label="Reference image">
+                        <canvas id="reference-split-canvas" width="32" height="32"></canvas>
+                        <label class="reference-zoom-control">Zoom
+                            <input type="range" id="reference-zoom" min="1" max="16" step="1" value="1" aria-label="Reference image zoom">
+                            <output id="reference-zoom-value">1:1</output>
+                        </label>
+                    </aside>
+                    </div>
+                    <div class="frame-layout-view" id="frame-layout-view" hidden>
+                        <div class="sheet-editor-surface" id="sheet-editor-surface" hidden>
+                            <canvas id="sprite-sheet-canvas" tabindex="0" aria-label="Editable sprite sheet"></canvas>
+                        </div>
+                        <div class="grid-editor-surface" id="grid-editor-surface" hidden>
+                            <div class="grid-board-viewport">
+                                <div class="frame-grid-board" id="frame-grid-board" role="group" aria-label="3 by 3 frame board"></div>
+                            </div>
+                            <aside class="grid-frame-palette" aria-label="Frame palette">
+                                <div class="grid-palette-heading">Frames</div>
+                                <div class="grid-frame-palette-list" id="grid-frame-palette"></div>
+                                <button type="button" class="btn-small" id="grid-cell-clear" disabled>Clear cell</button>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animation Timeline -->
+                <div class="animation-timeline">
+                    <div class="timeline-controls">
+                        <button class="btn-icon" id="play-pause" title="Play/Pause (Space)" aria-label="Play animation" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="stop" title="Stop" aria-label="Stop animation"><i class="fas fa-stop" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="prev-frame" title="Previous Frame" aria-label="Previous frame"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="next-frame" title="Next Frame" aria-label="Next frame"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="add-frame" title="Add Frame (Ctrl/Cmd+M)" aria-label="Add frame"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="duplicate-frame" title="Duplicate Frame" aria-label="Duplicate frame"><i class="fas fa-copy" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="delete-frame" title="Delete Frame (Ctrl/Cmd+H)" aria-label="Delete frame"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="tween-frames" title="Auto Tween" aria-label="Auto tween"><i class="fas fa-magic" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="reverse-frames" title="Reverse Animation" aria-label="Reverse animation"><i class="fas fa-backward" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="open-loop-preview" title="Loop Preview Window — loop a start-to-end frame range" aria-label="Open loop preview window" aria-pressed="false"><i class="fas fa-film" aria-hidden="true"></i></button>
+                        <div class="separator"></div>
+                        <div class="onion-skin-controls">
+                            <label for="onion-opacity">Onion:</label>
+                            <input type="range" id="onion-opacity" min="0" max="100" value="30" aria-label="Onion skin opacity">
+                            <input type="number" id="onion-frames" min="1" max="5" value="2" aria-label="Onion skin frames" style="width:42px">
+                        </div>
+                        <div class="separator"></div>
+                        <div class="fps-control">
+                            <label for="fps-input">FPS:</label>
+                            <input type="number" id="fps-input" value="12" min="1" max="60" aria-label="Frames per second">
+                        </div>
+                    </div>
+                    <div class="frames-container" id="frames-container" role="list" aria-label="Animation frames"></div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="sidebar right-sidebar" id="right-sidebar" role="complementary">
+                <div class="panel-tabs mobile-only" role="tablist">
+                    <button class="panel-tab active" data-panel="color" role="tab">Color</button>
+                    <button class="panel-tab" data-panel="layers" role="tab">Layers</button>
+                    <button class="panel-tab" data-panel="effects" role="tab">Filters</button>
+                    <button class="panel-tab" data-panel="transforms" role="tab">Transform</button>
+                    <button class="panel-tab" data-panel="filters" role="tab">Adjustments</button>
+                </div>
+
+                <div class="panel-scroll">
+                <div class="panel color-panel active" data-panel-name="color">
+                    <h3><i class="fas fa-palette" aria-hidden="true"></i> Colors</h3>
+                    <div class="palette-tabs" role="tablist" aria-label="Palette views">
+                        <button class="palette-tab active" id="palette-tab" type="button" data-palette-tab="palette" role="tab" aria-selected="true" aria-controls="palette-view">Palette</button>
+                        <button class="palette-tab" id="ramp-tab" type="button" data-palette-tab="ramp" role="tab" aria-selected="false" aria-controls="ramp-view">Ramp</button>
+                        <button class="palette-tab" id="target-colors-tab" type="button" data-palette-tab="targets" role="tab" aria-selected="false" aria-controls="target-colors-view">Target Colors</button>
+                    </div>
+                    <div class="color-selection">
+                        <div class="color-display">
+                            <button class="primary-color" id="primary-color" style="background: #000000;" title="Primary color (left-click)" aria-label="Primary color"></button>
+                            <button class="secondary-color" id="secondary-color" style="background: #ffffff;" title="Secondary color (click to edit)" aria-label="Secondary color"></button>
+                            <button class="swap-colors" id="swap-colors" title="Swap colors (X)" aria-label="Swap colors"><i class="fas fa-exchange-alt" aria-hidden="true"></i></button>
+                        </div>
+                        <input type="color" id="color-picker" value="#000000" aria-label="Color picker">
+                        <!-- Hidden secondary color picker -->
+                        <input type="color" id="secondary-color-picker" value="#ffffff" style="display:none" aria-label="Secondary color picker">
+                        <div class="color-mode-row">
+                            <label for="color-mode">Mode</label>
+                            <select id="color-mode" class="palette-select" aria-label="Color editing mode">
+                                <option value="hsv">HSVA</option>
+                                <option value="hsla">HSLA</option>
+                                <option value="rgba">RGBA</option>
+                                <option value="cmyka">CMYKA</option>
+                                <option value="oklab">OKLab</option>
+                                <option value="oklch">OKLCH</option>
+                            </select>
+                        </div>
+                        <div class="color-mode-clamp-row">
+                            <label class="color-clamp-label" for="clamp-color-sliders" title="When enabled, moving one slider clamps the other sliders so they do not move">
+                                <input type="checkbox" id="clamp-color-sliders" checked>
+                                <i class="fas fa-lock" aria-hidden="true"></i>
+                                <span>Clamp other sliders</span>
+                            </label>
+                        </div>
+                        <div class="color-space-badge" id="color-space-badge">Hue · Saturation · Value · Alpha</div>
+                        <div class="color-mode-sliders hsv-controls" id="hsv-controls">
+                            <div class="hsv-row">
+                                <label for="hsv-h">H</label>
+                                <input type="range" id="hsv-h" min="0" max="360" value="0" aria-label="Hue">
+                                <input type="number" id="hsv-h-value" min="0" max="360" value="0" aria-label="Hue value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="hsv-s">S</label>
+                                <input type="range" id="hsv-s" min="0" max="100" value="0" aria-label="Saturation">
+                                <input type="number" id="hsv-s-value" min="0" max="100" value="0" aria-label="Saturation value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="hsv-v">V</label>
+                                <input type="range" id="hsv-v" min="0" max="100" value="0" aria-label="Value">
+                                <input type="number" id="hsv-v-value" min="0" max="100" value="0" aria-label="Value value">
+                            </div>
+                        </div>
+                        <div class="color-mode-sliders hsla-controls" id="hsla-controls" hidden>
+                            <div class="hsv-row">
+                                <label for="hsla-h">H</label>
+                                <input type="range" id="hsla-h" min="0" max="360" value="0" aria-label="HSLA hue">
+                                <input type="number" id="hsla-h-value" min="0" max="360" value="0" aria-label="HSLA hue value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="hsla-s">S</label>
+                                <input type="range" id="hsla-s" min="0" max="100" value="0" aria-label="HSLA saturation">
+                                <input type="number" id="hsla-s-value" min="0" max="100" value="0" aria-label="HSLA saturation value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="hsla-l">L</label>
+                                <input type="range" id="hsla-l" min="0" max="100" value="0" aria-label="HSLA lightness">
+                                <input type="number" id="hsla-l-value" min="0" max="100" value="0" aria-label="HSLA lightness value">
+                            </div>
+                        </div>
+                        <div class="color-mode-sliders rgba-controls" id="rgba-controls" hidden>
+                            <div class="hsv-row">
+                                <label for="rgba-r">R</label>
+                                <input type="range" id="rgba-r" min="0" max="255" value="0" aria-label="RGBA red">
+                                <input type="number" id="rgba-r-value" min="0" max="255" value="0" aria-label="RGBA red value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="rgba-g">G</label>
+                                <input type="range" id="rgba-g" min="0" max="255" value="0" aria-label="RGBA green">
+                                <input type="number" id="rgba-g-value" min="0" max="255" value="0" aria-label="RGBA green value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="rgba-b">B</label>
+                                <input type="range" id="rgba-b" min="0" max="255" value="0" aria-label="RGBA blue">
+                                <input type="number" id="rgba-b-value" min="0" max="255" value="0" aria-label="RGBA blue value">
+                            </div>
+                        </div>
+                        <div class="color-mode-sliders cmyka-controls" id="cmyka-controls" hidden>
+                            <div class="hsv-row">
+                                <label for="cmyka-c">C</label>
+                                <input type="range" id="cmyka-c" min="0" max="100" value="0" aria-label="CMYKA cyan">
+                                <input type="number" id="cmyka-c-value" min="0" max="100" value="0" aria-label="CMYKA cyan value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="cmyka-m">M</label>
+                                <input type="range" id="cmyka-m" min="0" max="100" value="0" aria-label="CMYKA magenta">
+                                <input type="number" id="cmyka-m-value" min="0" max="100" value="0" aria-label="CMYKA magenta value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="cmyka-y">Y</label>
+                                <input type="range" id="cmyka-y" min="0" max="100" value="0" aria-label="CMYKA yellow">
+                                <input type="number" id="cmyka-y-value" min="0" max="100" value="0" aria-label="CMYKA yellow value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="cmyka-k">K</label>
+                                <input type="range" id="cmyka-k" min="0" max="100" value="100" aria-label="CMYKA key (black)">
+                                <input type="number" id="cmyka-k-value" min="0" max="100" value="100" aria-label="CMYKA key value">
+                            </div>
+                        </div>
+                        <div class="color-mode-sliders oklab-controls" id="oklab-controls" hidden>
+                            <div class="hsv-row">
+                                <label for="oklab-l">L</label>
+                                <input type="range" id="oklab-l" min="0" max="100" step="0.1" value="0" aria-label="OKLab lightness">
+                                <input type="number" id="oklab-l-value" min="0" max="100" step="0.1" value="0" aria-label="OKLab lightness value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="oklab-a">a</label>
+                                <input type="range" id="oklab-a" min="-40" max="40" step="0.1" value="0" aria-label="OKLab a (green-red)">
+                                <input type="number" id="oklab-a-value" min="-40" max="40" step="0.1" value="0" aria-label="OKLab a value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="oklab-b">b</label>
+                                <input type="range" id="oklab-b" min="-40" max="40" step="0.1" value="0" aria-label="OKLab b (blue-yellow)">
+                                <input type="number" id="oklab-b-value" min="-40" max="40" step="0.1" value="0" aria-label="OKLab b value">
+                            </div>
+                        </div>
+                        <div class="color-mode-sliders oklch-controls" id="oklch-controls" hidden>
+                            <div class="hsv-row">
+                                <label for="oklch-l">L</label>
+                                <input type="range" id="oklch-l" min="0" max="100" step="0.1" value="0" aria-label="OKLCH lightness">
+                                <input type="number" id="oklch-l-value" min="0" max="100" step="0.1" value="0" inputmode="decimal" aria-label="OKLCH lightness value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="oklch-c">C</label>
+                                <input type="range" id="oklch-c" min="0" max="40" step="0.1" value="0" aria-label="OKLCH chroma">
+                                <input type="number" id="oklch-c-value" min="0" max="40" step="0.1" value="0" inputmode="decimal" aria-label="OKLCH chroma value">
+                            </div>
+                            <div class="hsv-row">
+                                <label for="oklch-h">H</label>
+                                <input type="range" id="oklch-h" min="0" max="360" step="0.1" value="0" aria-label="OKLCH hue">
+                                <input type="number" id="oklch-h-value" min="0" max="360" step="0.1" value="0" inputmode="decimal" aria-label="OKLCH hue value">
+                            </div>
+                        </div>
+                        <div class="color-alpha-controls alpha-controls">
+                            <div class="hsv-row">
+                                <label for="alpha-slider">A</label>
+                                <input type="range" id="alpha-slider" min="1" max="100" value="100" aria-label="Alpha (opacity)">
+                                <input type="number" id="alpha-slider-value" min="1" max="100" value="100" aria-label="Alpha value">
+                            </div>
+                        </div>
+                        <div class="hex-input-row">
+                            <label for="hex-input">HEX</label>
+                            <input type="text" id="hex-input" value="#000000" maxlength="7" aria-label="Hex color value">
+                        </div>
+                        <button class="btn-small btn-wide color-palette-add" id="add-color-to-palette" title="Add the current color to the selected palette">Add Color to Palette</button>
+                        <button class="btn-small btn-wide color-palette-add" id="add-color-to-ramp" title="Add the current color as a key color to the ramp">Add to Ramp</button>
+                        <div class="color-info">
+                            <span id="color-hex">HEX: #000000</span>
+                        </div>
+                    </div>
+
+                    <div class="recent-colors-section">
+                        <h4>Recent</h4>
+                        <div class="recent-colors" id="recent-colors" role="group" aria-label="Recent colors"></div>
+                    </div>
+
+                    <div class="palette-section palette-tab-panel" id="palette-view" data-palette-panel="palette" role="tabpanel" aria-labelledby="palette-tab">
+                        <div class="palette-header">
+                            <div class="palette-picker-row">
+                                <select id="palette-select" class="palette-select" aria-label="Choose palette"></select>
+                                <button class="btn-icon palette-gallery-button" id="palette-gallery-preview" type="button" title="Preview palette gallery" aria-label="Preview palette gallery">
+                                    <i class="fas fa-images" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn-icon palette-gallery-button palette-lab-button" id="palette-lab-open" type="button" title="Open Palette Lab" aria-label="Open Palette Lab">
+                                    <i class="fas fa-flask" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="palette-colors" id="palette-colors" role="group" aria-label="Palette colors"></div>
+                        <div class="palette-info">
+                            <span id="palette-name">Default</span>
+                            <span id="palette-count">32 colors</span>
+                        </div>
+                        <div class="palette-extract-controls">
+                            <label for="palette-extract-count">Target colors</label>
+                            <input type="number" id="palette-extract-count" min="1" max="256" step="1" value="64" inputmode="numeric" aria-label="Target number of extracted colors">
+                        </div>
+                        <div class="palette-actions">
+                            <button class="btn-small btn-wide" id="manage-palette" title="Manage current palette">Manage</button>
+                            <button class="btn-small btn-wide" id="save-palette" title="Export current palette">Save</button>
+                            <button class="btn-small btn-wide" id="load-palette" title="Load palette from file (.pal, .gpl, .json)">Import</button>
+                            <button class="btn-small btn-wide" id="extract-palette" title="Extract a palette using the target color count">Extract</button>
+                        </div>
+                        <div class="palette-actions palette-actions-ramp">
+                            <button class="btn-small btn-wide" id="replace-ramp-keys" title="Replace all ramp key colors with up to 16 colors from the current palette">Replace Ramp Keys</button>
+                        </div>
+                        <div class="palette-actions palette-actions-shape">
+                            <button class="btn-small btn-wide" id="shape-palette" title="Set OKLab Lightness and Chroma ranges on the current palette"><i class="fas fa-sliders-h" aria-hidden="true"></i> Shape Light / Chroma</button>
+                        </div>
+                        <div class="palette-actions palette-actions-clear">
+                            <button class="btn-small btn-wide" id="clear-palette" title="Clear palette and keep black and transparent">Clear</button>
+                        </div>
+                        <div class="palette-apply-controls">
+                            <label for="palette-apply-scope">Apply palette to:</label>
+                            <select id="palette-apply-scope" class="palette-select">
+                                <option value="layer">Current Layer</option>
+                                <option value="frame">Current Frame</option>
+                                <option value="project">Entire Project</option>
+                            </select>
+                            <button class="btn-small btn-wide" id="apply-palette" title="Map pixels to the current palette">Apply Palette</button>
+                            <button class="btn-small btn-wide" id="replace-color" title="Replace one image color with a color from the current palette">Replace Color…</button>
+                        </div>
+                    </div>
+
+                    <div class="ramp-section palette-tab-panel" id="ramp-view" data-palette-panel="ramp" role="tabpanel" aria-labelledby="ramp-tab" hidden>
+                        <div class="ramp-intro">
+                            <div>
+                                <h4>Build a palette</h4>
+                                <p>Shape every color relationship, then keep the whole set.</p>
+                            </div>
+                            <span class="ramp-count" id="ramp-result-count">9 colors</span>
+                        </div>
+                        <div class="ramp-controls">
+                            <label for="ramp-key-count">Key colors</label>
+                            <input type="number" id="ramp-key-count" min="2" max="16" value="3" aria-label="Number of key colors">
+                            <label for="ramp-intermediate-count">Stops / pair</label>
+                            <input type="number" id="ramp-intermediate-count" min="0" max="8" value="2" aria-label="Intermediate stops per color pair">
+                        </div>
+                        <div class="ramp-space-row">
+                            <label for="ramp-space">Interpolate in</label>
+                            <select id="ramp-space" class="palette-select" aria-label="Ramp interpolation color space">
+                                <option value="oklch">OKLCH — uniform</option>
+                                <option value="hsv">HSV — vivid</option>
+                                <option value="linear-rgb">Linear RGB — light</option>
+                                <option value="srgb">sRGB — classic</option>
+                            </select>
+                        </div>
+                        <div class="ramp-keys" id="ramp-keys" aria-label="Key colors"></div>
+                        <div class="ramp-pairs-heading">
+                            <span>Pair stops</span>
+                            <span>All key-color relationships</span>
+                        </div>
+                        <div class="ramp-pairs" id="ramp-pairs" aria-label="Interpolated color pairs"></div>
+                        <div class="ramp-preview" id="ramp-preview" role="group" aria-label="Generated palette preview"></div>
+                        <button class="btn-small btn-wide" id="color-harmony-open" type="button"><i class="fas fa-palette" aria-hidden="true"></i> Color Harmony</button>
+                        <div class="ramp-actions">
+                            <button class="btn-small btn-wide" id="ramp-use-gradient" type="button">Use for gradient</button>
+                            <button class="btn-small btn-wide" id="ramp-add-palette" type="button">Add to palette</button>
+                            <button class="btn-small btn-wide" id="ramp-replace-palette" type="button">Replace Palette</button>
+                            <button class="btn-small btn-wide" id="ramp-export-palette" type="button">Export Palette</button>
+                        </div>
+                    </div>
+
+                    <div class="target-colors-section palette-tab-panel" id="target-colors-view" data-palette-panel="targets" role="tabpanel" aria-labelledby="target-colors-tab" hidden>
+                        <div class="target-colors-header">
+                            <div>
+                                <h4>Effect colors</h4>
+                                <p class="target-colors-help">When enabled, Pen, Fill, and Erase only change listed colors.</p>
+                            </div>
+                            <button class="btn-small target-colors-toggle" id="toggle-color-targeting" type="button" aria-pressed="false">Enable</button>
+                        </div>
+                        <div class="target-colors-list" id="effect-colors-list" role="list" aria-label="Colors affected by drawing tools"></div>
+                        <div class="target-colors-actions">
+                            <button class="btn-small btn-wide" id="pick-effect-color" type="button">Pick from Canvas</button>
+                            <button class="btn-small btn-wide" id="clear-effect-colors" type="button">Clear List</button>
+                        </div>
+                        <div class="target-palette-section">
+                            <h4>Add from palette</h4>
+                            <div class="palette-colors target-palette-colors" id="effect-palette-colors" role="group" aria-label="Add target colors from palette"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel layers-panel" data-panel-name="layers">
+                    <h3><i class="fas fa-layer-group" aria-hidden="true"></i> Layers</h3>
+                    <div class="layer-controls">
+                        <div class="layer-controls-row">
+                            <button class="btn-small" id="add-layer" title="Add Layer (Ctrl/Cmd+Shift+M)" aria-label="Add layer"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                            <button class="btn-small" id="duplicate-layer" title="Duplicate Layer" aria-label="Duplicate layer"><i class="fas fa-copy" aria-hidden="true"></i></button>
+                            <button class="btn-small" id="delete-layer" title="Delete Layer (Ctrl/Cmd+Shift+H)" aria-label="Delete layer"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                            <button class="btn-small" id="merge-down" title="Merge Down" aria-label="Merge down"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="layer-controls-row">
+                            <button class="btn-small" id="layer-up" title="Move Up" aria-label="Move layer up"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                            <button class="btn-small" id="layer-down" title="Move Down" aria-label="Move layer down"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <div class="layers-list" id="layers-list" role="list" aria-label="Layers"></div>
+                </div>
+
+                <div class="panel effects-panel" data-panel-name="effects">
+                    <h3><i class="fas fa-magic" aria-hidden="true"></i> Filters</h3>
+                    <div class="effects-grid">
+                        <button class="effect-btn" data-effect="noise">Noise</button>
+                        <button class="effect-btn" data-effect="dither">Dither</button>
+                        <button class="effect-btn" data-effect="outline">Outline</button>
+                        <button class="effect-btn" data-effect="shadow">Drop Shadow</button>
+                        <button class="effect-btn" data-effect="glow">Glow</button>
+                        <button class="effect-btn" data-effect="emboss">Emboss</button>
+                        <button class="effect-btn" data-effect="invert">Invert</button>
+                        <button class="effect-btn" data-effect="rgb-invert">RGB Invert</button>
+                        <button class="effect-btn" data-effect="desaturate">Desaturate</button>
+                        <button class="effect-btn" data-effect="posterize">Posterize</button>
+                        <button class="effect-btn" data-effect="pixelate">Pixelate</button>
+                        <button class="effect-btn" data-effect="edge-detect">Edge Detect</button>
+                        <button class="effect-btn" data-effect="sepia">Sepia</button>
+                    </div>
+                </div>
+
+                <div class="panel transforms-panel" data-panel-name="transforms">
+                    <h3><i class="fas fa-arrows-alt" aria-hidden="true"></i> Transform</h3>
+                    <div class="transform-buttons">
+                        <button class="transform-btn" data-transform="flip-h">Flip H</button>
+                        <button class="transform-btn" data-transform="flip-v">Flip V</button>
+                        <button class="transform-btn" data-transform="rotate-90">Rotate 90°</button>
+                        <button class="transform-btn" data-transform="rotate-180">Rotate 180°</button>
+                        <button class="transform-btn" data-transform="rotate-270">Rotate 270°</button>
+                        <button class="transform-btn" data-transform="scale">Rescale…</button>
+                        <button class="effect-btn" data-effect="offset">Offset</button>
+                        <button class="effect-btn" data-effect="remove-parts">Remove Parts</button>
+                    </div>
+                </div>
+
+                <div class="panel filters-panel" data-panel-name="filters">
+                    <h3><i class="fas fa-sliders-h" aria-hidden="true"></i> Adjustments</h3>
+                    <div class="filter-controls">
+                        <div class="filter-item">
+                            <label for="brightness">Brightness <span id="brightness-val">0</span></label>
+                            <input type="range" id="brightness" min="-100" max="100" value="0">
+                        </div>
+                        <div class="filter-item">
+                            <label for="contrast">Contrast <span id="contrast-val">0</span></label>
+                            <input type="range" id="contrast" min="-100" max="100" value="0">
+                        </div>
+                        <div class="filter-item">
+                            <label for="saturation">Saturation <span id="saturation-val">0</span></label>
+                            <input type="range" id="saturation" min="-100" max="100" value="0">
+                        </div>
+                        <div class="filter-item">
+                            <label for="hue">Hue <span id="hue-val">0</span></label>
+                            <input type="range" id="hue" min="-180" max="180" value="0">
+                        </div>
+                        <div class="filter-buttons">
+                            <button class="btn-small btn-wide" id="apply-filters">Apply</button>
+                            <button class="btn-small btn-wide" id="reset-filters">Reset</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar" role="status">
+            <div class="status-left">
+                <span id="cursor-position" class="status-item" aria-hidden="true">0, 0</span>
+                <span id="selection-info" class="status-item" aria-label="Selection info"></span>
+                <span id="current-tool-info" class="status-item" aria-label="Current tool">Pencil</span>
+            </div>
+            <div class="status-right">
+                <span id="file-status" class="status-item" aria-label="File status">Unsaved</span>
+                <span id="memory-usage" class="status-item desktop-only" aria-label="Memory usage">Mem: 0KB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dialogs -->
+    <div class="modal" id="new-project-modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title">
+        <div class="modal-content">
+            <h3 id="new-project-title">New Project</h3>
+            <div class="form-group">
+                <label for="new-width">Width:</label>
+                <input type="number" id="new-width" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="new-height">Height:</label>
+                <input type="number" id="new-height" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="new-background">Background:</label>
+                <select id="new-background">
+                    <option value="transparent">Transparent</option>
+                    <option value="white">White</option>
+                    <option value="black">Black</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Templates:</label>
+                <div class="template-grid">
+                    <button class="template-btn" data-w="8" data-h="8">8×8</button>
+                    <button class="template-btn" data-w="16" data-h="16">16×16</button>
+                    <button class="template-btn active" data-w="32" data-h="32">32×32</button>
+                    <button class="template-btn" data-w="64" data-h="64">64×64</button>
+                    <button class="template-btn" data-w="16" data-h="24">16×24</button>
+                    <button class="template-btn" data-w="32" data-h="64">32×64</button>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="create-project">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <div class="modal-content">
+            <h3 id="export-title">Export Project</h3>
+            <div class="export-tabs" role="tablist">
+                <button class="export-tab active" data-export="image" role="tab">Image</button>
+                <button class="export-tab" data-export="animation" role="tab">Animation</button>
+                <button class="export-tab" data-export="spritesheet" role="tab">Sprite Sheet</button>
+                <button class="export-tab" data-export="project" role="tab">Project</button>
+            </div>
+            <div class="export-settings">
+                <div class="form-group">
+                    <label for="export-format">Format:</label>
+                    <select id="export-format">
+                        <option value="png">PNG</option>
+                        <option value="svg">SVG</option>
+                        <option value="gif">GIF (animated)</option>
+                        <option value="webp">WebP</option>
+                        <option value="json">JSON Project</option>
+                    </select>
+                </div>
+                <div class="form-group" id="svg-export-mode-group" style="display:none">
+                    <label for="svg-export-mode">SVG export:</label>
+                    <select id="svg-export-mode">
+                        <option value="current">Current frame SVG</option>
+                        <option value="frames-zip">All frames as SVGs (ZIP)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="export-scale">Scale:</label>
+                    <select id="export-scale">
+                        <option value="1">1×</option>
+                        <option value="2">2×</option>
+                        <option value="4">4×</option>
+                        <option value="8">8×</option>
+                        <option value="16">16×</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="export-background">Background:</label>
+                    <select id="export-background">
+                        <option value="transparent">Transparent</option>
+                        <option value="white">White</option>
+                        <option value="black">Black</option>
+                    </select>
+                </div>
+                <div class="form-group" id="spritesheet-cols-group" style="display:none">
+                    <label for="spritesheet-cols">Spritesheet Columns:</label>
+                    <input type="number" id="spritesheet-cols" value="4" min="1" max="32">
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="export-confirm">Export</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="frame-manage-modal" role="dialog" aria-modal="true" aria-labelledby="frame-manage-title">
+        <div class="modal-content frame-manage-content">
+            <h3 id="frame-manage-title">Manage Frames</h3>
+            <p class="modal-help">Select a frame to insert or delete. Double-click or double-tap its name to rename it.</p>
+            <div class="frame-manage-actions">
+                <span class="frame-manage-selected" id="frame-manage-selected">Selected: Frame 1</span>
+                <button class="btn-small" id="frame-manage-insert-before" type="button">Insert Before</button>
+                <button class="btn-small" id="frame-manage-insert-after" type="button">Insert After</button>
+                <button class="btn-small frame-manage-delete" id="frame-manage-delete" type="button">Delete</button>
+                <button class="btn-small" id="frame-manage-delete-range" type="button">Delete Range…</button>
+            </div>
+            <div class="frame-manage-list" id="frame-manage-list" role="list" aria-label="Animation frames"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="frame-manage-confirm">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="frame-range-delete-modal" role="dialog" aria-modal="true" aria-labelledby="frame-range-delete-title">
+        <div class="modal-content frame-range-delete-content">
+            <h3 id="frame-range-delete-title">Delete Frame Range</h3>
+            <div class="frame-range-delete-fields">
+                <div class="form-group">
+                    <label for="frame-range-delete-from">First frame:</label>
+                    <input type="number" id="frame-range-delete-from" min="1" step="1" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label for="frame-range-delete-to">Last frame:</label>
+                    <input type="number" id="frame-range-delete-to" min="1" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <p class="modal-help frame-range-delete-status" id="frame-range-delete-status" aria-live="polite"></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-danger" id="frame-range-delete-confirm">Delete Frames</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="effects-stack-modal" role="dialog" aria-modal="true" aria-labelledby="effects-stack-title">
+        <div class="modal-content effects-stack-content">
+            <h3 id="effects-stack-title">Effects Stack</h3>
+            <p class="modal-help" id="effects-stack-status">Ready to record effects.</p>
+            <div class="effects-stack-controls">
+                <button class="btn-small" id="effects-stack-record"><i class="fas fa-circle" aria-hidden="true"></i> Record</button>
+                <button class="btn-small" id="effects-stack-pause"><i class="fas fa-pause" aria-hidden="true"></i> Pause</button>
+                <button class="btn-small" id="effects-stack-play"><i class="fas fa-play" aria-hidden="true"></i> Play</button>
+            </div>
+            <div class="form-group">
+                <label for="effects-stack-scope">Play on:</label>
+                <select id="effects-stack-scope">
+                    <option value="layer">Current layer on subsequent frames</option>
+                    <option value="all-layers">All layers on subsequent frames</option>
+                </select>
+            </div>
+            <div class="effects-stack-summary" id="effects-stack-summary">0 effects recorded</div>
+            <div class="modal-buttons effects-stack-buttons">
+                <button class="btn-small" id="effects-stack-list-open">View Effects List</button>
+                <button class="btn-small" id="effects-stack-record-end">Record at End</button>
+                <button class="btn-small" id="effects-stack-save-local">Save to Local DB</button>
+                <button class="btn-small" id="effects-stack-load-local">Load from Local DB</button>
+                <button class="btn-small" id="effects-stack-export">Export YAML</button>
+                <button class="btn-small" id="effects-stack-import-trigger">Import YAML</button>
+                <input class="effects-stack-file-input" type="file" id="effects-stack-import-file" aria-label="Import effects stack" accept=".yaml,.yml,text/yaml,text/x-yaml">
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="effects-stack-list-modal" role="dialog" aria-modal="true" aria-labelledby="effects-stack-list-title">
+        <div class="modal-content effects-stack-content">
+            <h3 id="effects-stack-list-title">Completed Effects</h3>
+            <p class="modal-help">Reorder or remove effects, replace one with the last completed effect, or start recording before a selected effect.</p>
+            <div class="effects-stack-list" id="effects-stack-list" role="list" aria-label="Effects stack"></div>
+            <div class="modal-buttons effects-stack-buttons">
+                <button class="btn-small" id="effects-stack-list-record-end">Record at End</button>
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="goto-frame-modal" role="dialog" aria-modal="true" aria-labelledby="goto-frame-title">
+        <div class="modal-content">
+            <h3 id="goto-frame-title">Goto Frame</h3>
+            <p class="modal-help">Choose a frame by name or enter its number to bring it into view.</p>
+            <div class="form-group">
+                <label for="goto-frame-select">Frame name:</label>
+                <select id="goto-frame-select" aria-label="Frame name"></select>
+            </div>
+            <div class="form-group">
+                <label for="goto-frame-number">Frame number:</label>
+                <input type="number" id="goto-frame-number" min="1" step="1" inputmode="numeric">
+            </div>
+            <div class="goto-frame-bookmark-toolbar">
+                <button class="btn-small" id="goto-frame-bookmark-toggle" type="button">Bookmark current frame</button>
+                <span class="goto-frame-shortcut-hint">Use Alt+1–9 to jump to bookmarks.</span>
+            </div>
+            <div class="goto-frame-bookmarks" id="goto-frame-bookmarks" role="list" aria-label="Bookmarked frames"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="goto-frame-confirm">Go to Frame</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <div class="modal-content">
+            <h3 id="import-title">Import</h3>
+            <div class="import-options">
+                <div class="import-option">
+                    <input type="file" id="import-image" accept="image/*">
+                    <label for="import-image"><i class="fas fa-image" aria-hidden="true"></i> Import Image</label>
+                </div>
+                <div class="import-option">
+                    <input type="file" id="open-image" accept="image/*">
+                    <label for="open-image"><i class="fas fa-file-image" aria-hidden="true"></i> Open Image</label>
+                </div>
+                <div class="import-option">
+                    <input type="file" id="import-project" accept=".json,application/json,text/plain">
+                    <label for="import-project"><i class="fas fa-folder-open" aria-hidden="true"></i> Import Project (.json)</label>
+                </div>
+                <div class="import-option">
+                    <label for="import-palette"><i class="fas fa-palette" aria-hidden="true"></i> Import Palette (.pal, .gpl, .json)</label>
+                </div>
+                <div class="import-option">
+                    <button type="button" id="import-spritesheet-yaml-open" class="import-option-button">
+                        <i class="fas fa-file-code" aria-hidden="true"></i> Re-import Spritesheet + YAML
+                    </button>
+                </div>
+                <div class="import-option">
+                    <input type="file" id="import-spritesheet-grid" accept="image/*">
+                    <label for="import-spritesheet-grid"><i class="fas fa-th-large" aria-hidden="true"></i> Slice Spritesheet into Frames</label>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="import-spritesheet-yaml-modal" role="dialog" aria-modal="true" aria-labelledby="import-spritesheet-yaml-title">
+        <div class="modal-content">
+            <h3 id="import-spritesheet-yaml-title">Re-import Spritesheet</h3>
+            <p class="modal-help" id="spritesheet-yaml-help">Choose the YAML exported with the spritesheet and its matching image. The metadata will restore frame names and positions.</p>
+            <div class="form-group">
+                <label for="import-spritesheet-yaml-file">YAML metadata:</label>
+                <input type="file" id="import-spritesheet-yaml-file" class="file-input" accept=".yaml,.yml,text/yaml,text/x-yaml">
+            </div>
+            <div class="form-group">
+                <label for="import-spritesheet-yaml-image">Spritesheet image:</label>
+                <input type="file" id="import-spritesheet-yaml-image" class="file-input" accept="image/*">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="spritesheet-yaml-confirm" disabled>Import Frames</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="import-spritesheet-grid-modal" role="dialog" aria-modal="true" aria-labelledby="import-spritesheet-grid-title">
+        <div class="modal-content">
+            <h3 id="import-spritesheet-grid-title">Slice Spritesheet</h3>
+            <p class="modal-help" id="spritesheet-grid-help">Each complete cell is imported left-to-right, then top-to-bottom, as a new animation frame.</p>
+            <div class="form-group">
+                <label for="import-spritesheet-grid-width">Sprite width:</label>
+                <input type="number" id="import-spritesheet-grid-width" min="1" max="4096" step="1" inputmode="numeric" value="32">
+            </div>
+            <div class="form-group">
+                <label for="import-spritesheet-grid-height">Sprite height:</label>
+                <input type="number" id="import-spritesheet-grid-height" min="1" max="4096" step="1" inputmode="numeric" value="32">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="spritesheet-grid-skip-empty">
+                    Skip fully transparent tiles
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="spritesheet-grid-skip-duplicates">
+                    Skip duplicate frames
+                </label>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="spritesheet-grid-confirm">Import Frames</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="import-options-modal" role="dialog" aria-modal="true" aria-labelledby="import-options-title">
+        <div class="modal-content">
+            <h3 id="import-options-title">Import Image</h3>
+            <p class="modal-help" id="import-image-dimensions">Choose how the image should be placed on the canvas.</p>
+            <div class="form-group">
+                <label for="import-palette-mode">Palette:</label>
+                <select id="import-palette-mode">
+                    <option value="none">Keep imported colors</option>
+                    <option value="apply">Apply current palette (closest colors)</option>
+                    <option value="map">Manually map image colors to current palette</option>
+                </select>
+            </div>
+            <div class="form-group" id="import-dither-group" style="display:none">
+                <label for="import-dither">Dithering:</label>
+                <select id="import-dither" data-dither-control>
+                    <option value="none">None</option>
+                    <option value="bayer4">Bayer 4×4</option>
+                    <option value="bayer8">Bayer 8×8</option>
+                    <option value="error-diffusion">Smooth Error Diffusion</option>
+                    <option value="floyd-steinberg">Floyd-Steinberg</option>
+                    <option value="atkinson">Atkinson</option>
+                    <option value="jarvis-judice-ninke">Jarvis-Judice-Ninke</option>
+                    <option value="stucki">Stucki</option>
+                    <option value="burkes">Burkes</option>
+                    <option value="sierra">Sierra</option>
+                    <option value="sierra-lite">Sierra Lite</option>
+                </select>
+                <small class="form-hint">Without dithering, every pixel is matched to its single closest palette color.</small>
+            </div>
+            <div class="form-group import-map-group" id="import-map-group" style="display:none">
+                <div class="import-map-status" id="import-map-status" role="status"></div>
+                <div id="import-posterize-group" style="display:none">
+                    <label for="import-over-limit-action">More than 256 colors:</label>
+                    <select id="import-over-limit-action">
+                        <option value="posterize">Posterize before mapping</option>
+                        <option value="cancel">Cancel image import</option>
+                    </select>
+                    <div class="import-posterize-count">
+                        <label for="import-posterize-colors">Posterize to:</label>
+                        <input type="number" id="import-posterize-colors" min="2" max="256" value="32" inputmode="numeric">
+                        <span>colors</span>
+                    </div>
+                </div>
+                <div class="import-color-map-list" id="import-color-map-list" role="list" aria-label="Image color mappings"></div>
+            </div>
+            <div class="form-group" id="import-resample-group" style="display:none">
+                <label for="import-resample-method">Resize method:</label>
+                <select id="import-resample-method">
+                    <option value="nearest">Nearest Neighbor</option>
+                    <option value="bicubic">Bicubic</option>
+                </select>
+                <small class="form-hint">The imported image is larger than the current canvas and will be resized to fit it.</small>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" id="import-options-cancel">Cancel</button>
+                <button class="btn-confirm" id="import-options-confirm">Import Image</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="open-options-modal" role="dialog" aria-modal="true" aria-labelledby="open-options-title">
+        <div class="modal-content">
+            <h3 id="open-options-title">Open Image</h3>
+            <p class="modal-help" id="open-image-dimensions">Opens the image at its original size.</p>
+            <div class="form-group">
+                <label for="open-palette-mode">Colors:</label>
+                <select id="open-palette-mode">
+                    <option value="none">Keep original colors</option>
+                    <option value="apply">Dither to current palette</option>
+                    <option value="map">Manually map image colors to current palette</option>
+                </select>
+            </div>
+            <div class="form-group" id="open-dither-group" style="display:none">
+                <label for="open-dither">Dithering:</label>
+                <select id="open-dither" data-dither-control>
+                    <option value="none">None</option>
+                    <option value="bayer4">Bayer 4×4</option>
+                    <option value="bayer8">Bayer 8×8</option>
+                    <option value="error-diffusion">Smooth Error Diffusion</option>
+                    <option value="floyd-steinberg">Floyd-Steinberg</option>
+                    <option value="atkinson">Atkinson</option>
+                    <option value="jarvis-judice-ninke">Jarvis-Judice-Ninke</option>
+                    <option value="stucki">Stucki</option>
+                    <option value="burkes">Burkes</option>
+                    <option value="sierra">Sierra</option>
+                    <option value="sierra-lite">Sierra Lite</option>
+                </select>
+                <small class="form-hint">Without dithering, every pixel is matched to its single closest palette color.</small>
+            </div>
+            <div class="form-group import-map-group open-map-group" id="open-map-group" style="display:none">
+                <div class="import-map-status" id="open-map-status" role="status"></div>
+                <div id="open-posterize-group" style="display:none">
+                    <label for="open-over-limit-action">More than 256 colors:</label>
+                    <select id="open-over-limit-action">
+                        <option value="posterize">Posterize before mapping</option>
+                        <option value="cancel">Cancel image opening</option>
+                    </select>
+                    <div class="import-posterize-count">
+                        <label for="open-posterize-colors">Posterize to:</label>
+                        <input type="number" id="open-posterize-colors" min="2" max="256" value="32" inputmode="numeric">
+                        <span>colors</span>
+                    </div>
+                </div>
+                <div class="import-color-map-list" id="open-color-map-list" role="list" aria-label="Image color mappings"></div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" id="open-options-cancel">Cancel</button>
+                <button type="button" class="btn-confirm" id="open-options-confirm">Open Image</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="apply-palette-modal" role="dialog" aria-modal="true" aria-labelledby="apply-palette-title">
+        <div class="modal-content">
+            <h3 id="apply-palette-title">Apply Current Palette</h3>
+            <p class="modal-help" id="apply-palette-scope-help">Pixels will be matched to the current palette.</p>
+            <div class="form-group">
+                <label for="apply-palette-mode">Colors:</label>
+                <select id="apply-palette-mode">
+                    <option value="apply">Apply current palette (closest colors)</option>
+                    <option value="map">Manually map image colors to current palette</option>
+                </select>
+            </div>
+            <div class="form-group" id="apply-palette-dither-group">
+                <label for="apply-palette-dither">Dithering:</label>
+                <select id="apply-palette-dither" data-dither-control>
+                    <option value="none">No dithering — closest color</option>
+                    <option value="bayer4">Bayer 4×4</option>
+                    <option value="bayer8">Bayer 8×8</option>
+                    <option value="error-diffusion">Smooth Error Diffusion</option>
+                    <option value="floyd-steinberg">Floyd-Steinberg</option>
+                    <option value="atkinson">Atkinson</option>
+                    <option value="jarvis-judice-ninke">Jarvis-Judice-Ninke</option>
+                    <option value="stucki">Stucki</option>
+                    <option value="burkes">Burkes</option>
+                    <option value="sierra">Sierra</option>
+                    <option value="sierra-lite">Sierra Lite</option>
+                </select>
+                <small class="form-hint">Dithering distributes palette colors across neighboring pixels to simulate intermediate shades.</small>
+            </div>
+            <div class="form-group import-map-group" id="apply-map-group" style="display:none">
+                <div class="import-map-status" id="apply-map-status" role="status"></div>
+                <div id="apply-posterize-group" style="display:none">
+                    <label for="apply-over-limit-action">More than 256 colors:</label>
+                    <select id="apply-over-limit-action">
+                        <option value="posterize">Posterize before mapping</option>
+                        <option value="cancel">Cancel palette application</option>
+                    </select>
+                    <div class="import-posterize-count">
+                        <label for="apply-posterize-colors">Posterize to:</label>
+                        <input type="number" id="apply-posterize-colors" min="2" max="256" value="32" inputmode="numeric">
+                        <span>colors</span>
+                    </div>
+                </div>
+                <div class="palette-mapping-actions">
+                    <button type="button" class="btn-small" id="apply-map-download">Download Mapping</button>
+                    <button type="button" class="btn-small" id="apply-map-load">Load Mapping</button>
+                    <input type="file" id="apply-map-file" aria-label="Apply colour map file" accept=".json,application/json" hidden>
+                </div>
+                <div class="import-color-map-list" id="apply-color-map-list" role="list" aria-label="Image color mappings"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="apply-palette-confirm">Apply Palette</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="replace-color-modal" role="dialog" aria-modal="true" aria-labelledby="replace-color-title">
+        <div class="modal-content replace-color-content">
+            <div class="replace-color-heading">
+                <div>
+                    <h3 id="replace-color-title">Replace Image Color</h3>
+                    <p class="modal-help" id="replace-color-help">Choose a source color, then choose its replacement from the current palette.</p>
+                </div>
+                <span class="replace-color-badge" id="replace-color-count" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group replace-color-scope-group">
+                <label for="replace-color-scope">Replace in:</label>
+                <select id="replace-color-scope">
+                    <option value="layer">Current layer</option>
+                    <option value="frame">All layers in current frame</option>
+                    <option value="project">Every layer in every frame</option>
+                </select>
+            </div>
+
+            <div class="replace-color-pickers">
+                <section class="replace-color-picker-section" aria-labelledby="replace-source-title">
+                    <div class="replace-color-section-heading">
+                        <h4 id="replace-source-title">Source color</h4>
+                        <span id="replace-source-selection" class="replace-color-selection-label"></span>
+                    </div>
+                    <div class="replace-color-swatch-grid" id="replace-source-swatches" role="group" aria-label="Colors found in the image"></div>
+                    <div class="replace-source-input-row" id="replace-source-input-row" hidden>
+                        <label for="replace-source-input">Pick an exact source color</label>
+                        <input type="color" id="replace-source-input" value="#000000" aria-label="Exact source color">
+                    </div>
+                    <p class="replace-color-empty" id="replace-source-empty" hidden></p>
+                </section>
+                <section class="replace-color-picker-section" aria-labelledby="replace-destination-title">
+                    <div class="replace-color-section-heading">
+                        <h4 id="replace-destination-title">Destination palette color</h4>
+                        <span id="replace-destination-selection" class="replace-color-selection-label"></span>
+                    </div>
+                    <div class="replace-color-swatch-grid" id="replace-destination-swatches" role="group" aria-label="Colors in the current palette"></div>
+                    <p class="replace-color-empty" id="replace-destination-empty" hidden></p>
+                </section>
+            </div>
+
+            <p class="replace-color-status" id="replace-color-status" role="status" aria-live="polite"></p>
+
+            <div class="replace-preview-grid">
+                <section class="replace-preview-card" aria-labelledby="replace-original-preview-title">
+                    <div class="replace-preview-card-heading">
+                        <div>
+                            <span class="replace-preview-eyebrow">ORIGINAL</span>
+                            <h4 id="replace-original-preview-title">Before</h4>
+                        </div>
+                        <span class="replace-preview-meta" id="replace-original-preview-meta"></span>
+                    </div>
+                    <div class="replace-preview-viewport" id="replace-color-viewport-original" data-replace-preview="original" tabindex="0" aria-label="Original image preview">
+                        <canvas id="replace-color-preview-original" aria-label="Original image thumbnail"></canvas>
+                        <span class="replace-preview-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="replace-preview-zoom-controls" role="group" aria-label="Original preview zoom controls">
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="original" data-replace-zoom="out" title="Zoom out original preview" aria-label="Zoom out original preview"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="replace-preview-zoom-level" id="replace-color-zoom-original">100%</span>
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="original" data-replace-zoom="reset" title="Reset original preview" aria-label="Reset original preview"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="original" data-replace-zoom="in" title="Zoom in original preview" aria-label="Zoom in original preview"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                </section>
+                <section class="replace-preview-card" aria-labelledby="replace-result-preview-title">
+                    <div class="replace-preview-card-heading">
+                        <div>
+                            <span class="replace-preview-eyebrow">PREVIEW</span>
+                            <h4 id="replace-result-preview-title">After replacement</h4>
+                        </div>
+                        <span class="replace-preview-meta" id="replace-result-preview-meta"></span>
+                    </div>
+                    <div class="replace-preview-viewport" id="replace-color-viewport-result" data-replace-preview="result" tabindex="0" aria-label="Replacement image preview">
+                        <canvas id="replace-color-preview-result" aria-label="Replacement image thumbnail"></canvas>
+                        <span class="replace-preview-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="replace-preview-zoom-controls" role="group" aria-label="Replacement preview zoom controls">
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="result" data-replace-zoom="out" title="Zoom out replacement preview" aria-label="Zoom out replacement preview"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="replace-preview-zoom-level" id="replace-color-zoom-result">100%</span>
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="result" data-replace-zoom="reset" title="Reset replacement preview" aria-label="Reset replacement preview"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="replace-preview-zoom-button" type="button" data-replace-preview="result" data-replace-zoom="in" title="Zoom in replacement preview" aria-label="Zoom in replacement preview"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="replace-color-confirm" disabled>Replace Color</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="palette-gallery-modal" role="dialog" aria-modal="true" aria-labelledby="palette-gallery-title">
+        <div class="modal-content palette-gallery-content">
+            <div class="palette-gallery-heading">
+                <div>
+                    <h3 id="palette-gallery-title">Palette Gallery</h3>
+                    <p class="modal-help" id="palette-gallery-help">Previewing the current frame and selected layer. These previews do not change your project.</p>
+                </div>
+                <div class="palette-gallery-view-toggle" role="group" aria-label="Gallery layout">
+                    <button class="palette-gallery-view-button active" id="palette-gallery-quadrant" type="button" data-gallery-view="quadrant" aria-pressed="true">
+                        <i class="fas fa-th-large" aria-hidden="true"></i><span>Quadrant</span>
+                    </button>
+                    <button class="palette-gallery-view-button" id="palette-gallery-tabbed" type="button" data-gallery-view="tabbed" aria-pressed="false">
+                        <i class="fas fa-columns" aria-hidden="true"></i><span>Tabbed</span>
+                    </button>
+                </div>
+            </div>
+            <div class="palette-gallery-search">
+                <label for="palette-gallery-search-input"><i class="fas fa-search" aria-hidden="true"></i> Search palettes</label>
+                <div class="palette-gallery-search-field">
+                    <input type="search" id="palette-gallery-search-input" placeholder="Name, source, or color count…" autocomplete="off" spellcheck="false">
+                    <button class="palette-gallery-search-clear" id="palette-gallery-search-clear" type="button" title="Clear palette search" aria-label="Clear palette search"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+                <span class="palette-gallery-search-count" id="palette-gallery-search-count" role="status" aria-live="polite"></span>
+            </div>
+            <div class="palette-gallery-tabs" id="palette-gallery-tabs" role="tablist" aria-label="Palette previews">
+                <button class="palette-gallery-tab active" id="palette-gallery-tab-0" type="button" data-gallery-tab="0" role="tab" aria-selected="true" aria-controls="palette-gallery-card-0">Preview 1</button>
+                <button class="palette-gallery-tab" id="palette-gallery-tab-1" type="button" data-gallery-tab="1" role="tab" aria-selected="false" aria-controls="palette-gallery-card-1">Preview 2</button>
+                <button class="palette-gallery-tab" id="palette-gallery-tab-2" type="button" data-gallery-tab="2" role="tab" aria-selected="false" aria-controls="palette-gallery-card-2">Preview 3</button>
+                <button class="palette-gallery-tab" id="palette-gallery-tab-3" type="button" data-gallery-tab="3" role="tab" aria-selected="false" aria-controls="palette-gallery-card-3">Preview 4</button>
+            </div>
+            <div class="palette-gallery-grid" id="palette-gallery-grid" data-gallery-view="quadrant">
+                <article class="palette-gallery-card is-active" id="palette-gallery-card-0" data-gallery-slot="0" role="tabpanel" aria-labelledby="palette-gallery-tab-0">
+                    <div class="palette-gallery-card-heading">
+                        <label for="palette-gallery-select-0">Preview 1</label>
+                        <span class="palette-gallery-count" id="palette-gallery-count-0"></span>
+                    </div>
+                    <select class="palette-select palette-gallery-select" id="palette-gallery-select-0" aria-label="Palette for preview 1"></select>
+                    <div class="palette-gallery-canvas-wrap palette-gallery-viewport" id="palette-gallery-viewport-0" data-gallery-slot="0" tabindex="0" aria-label="Preview 1 canvas viewport">
+                        <canvas class="palette-gallery-canvas" id="palette-gallery-canvas-0" aria-label="Palette preview 1"></canvas>
+                        <span class="palette-gallery-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="palette-gallery-zoom-controls" role="group" aria-label="Preview 1 zoom controls">
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="0" data-gallery-zoom="out" title="Zoom out preview 1" aria-label="Zoom out preview 1"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="palette-gallery-zoom-level" id="palette-gallery-zoom-level-0">100%</span>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="0" data-gallery-zoom="reset" title="Reset preview 1 view" aria-label="Reset preview 1 view"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="0" data-gallery-zoom="in" title="Zoom in preview 1" aria-label="Zoom in preview 1"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="palette-gallery-card-select" type="button" data-gallery-slot="0" data-gallery-select="true"><i class="fas fa-check" aria-hidden="true"></i> Select palette</button>
+                    <div class="palette-gallery-swatches" id="palette-gallery-swatches-0" role="list" aria-label="Preview 1 palette colors"></div>
+                </article>
+                <article class="palette-gallery-card" id="palette-gallery-card-1" data-gallery-slot="1" role="tabpanel" aria-labelledby="palette-gallery-tab-1">
+                    <div class="palette-gallery-card-heading">
+                        <label for="palette-gallery-select-1">Preview 2</label>
+                        <span class="palette-gallery-count" id="palette-gallery-count-1"></span>
+                    </div>
+                    <select class="palette-select palette-gallery-select" id="palette-gallery-select-1" aria-label="Palette for preview 2"></select>
+                    <div class="palette-gallery-canvas-wrap palette-gallery-viewport" id="palette-gallery-viewport-1" data-gallery-slot="1" tabindex="0" aria-label="Preview 2 canvas viewport">
+                        <canvas class="palette-gallery-canvas" id="palette-gallery-canvas-1" aria-label="Palette preview 2"></canvas>
+                        <span class="palette-gallery-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="palette-gallery-zoom-controls" role="group" aria-label="Preview 2 zoom controls">
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="1" data-gallery-zoom="out" title="Zoom out preview 2" aria-label="Zoom out preview 2"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="palette-gallery-zoom-level" id="palette-gallery-zoom-level-1">100%</span>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="1" data-gallery-zoom="reset" title="Reset preview 2 view" aria-label="Reset preview 2 view"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="1" data-gallery-zoom="in" title="Zoom in preview 2" aria-label="Zoom in preview 2"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="palette-gallery-card-select" type="button" data-gallery-slot="1" data-gallery-select="true"><i class="fas fa-check" aria-hidden="true"></i> Select palette</button>
+                    <div class="palette-gallery-swatches" id="palette-gallery-swatches-1" role="list" aria-label="Preview 2 palette colors"></div>
+                </article>
+                <article class="palette-gallery-card" id="palette-gallery-card-2" data-gallery-slot="2" role="tabpanel" aria-labelledby="palette-gallery-tab-2">
+                    <div class="palette-gallery-card-heading">
+                        <label for="palette-gallery-select-2">Preview 3</label>
+                        <span class="palette-gallery-count" id="palette-gallery-count-2"></span>
+                    </div>
+                    <select class="palette-select palette-gallery-select" id="palette-gallery-select-2" aria-label="Palette for preview 3"></select>
+                    <div class="palette-gallery-canvas-wrap palette-gallery-viewport" id="palette-gallery-viewport-2" data-gallery-slot="2" tabindex="0" aria-label="Preview 3 canvas viewport">
+                        <canvas class="palette-gallery-canvas" id="palette-gallery-canvas-2" aria-label="Palette preview 3"></canvas>
+                        <span class="palette-gallery-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="palette-gallery-zoom-controls" role="group" aria-label="Preview 3 zoom controls">
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="2" data-gallery-zoom="out" title="Zoom out preview 3" aria-label="Zoom out preview 3"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="palette-gallery-zoom-level" id="palette-gallery-zoom-level-2">100%</span>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="2" data-gallery-zoom="reset" title="Reset preview 3 view" aria-label="Reset preview 3 view"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="2" data-gallery-zoom="in" title="Zoom in preview 3" aria-label="Zoom in preview 3"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="palette-gallery-card-select" type="button" data-gallery-slot="2" data-gallery-select="true"><i class="fas fa-check" aria-hidden="true"></i> Select palette</button>
+                    <div class="palette-gallery-swatches" id="palette-gallery-swatches-2" role="list" aria-label="Preview 3 palette colors"></div>
+                </article>
+                <article class="palette-gallery-card" id="palette-gallery-card-3" data-gallery-slot="3" role="tabpanel" aria-labelledby="palette-gallery-tab-3">
+                    <div class="palette-gallery-card-heading">
+                        <label for="palette-gallery-select-3">Preview 4</label>
+                        <span class="palette-gallery-count" id="palette-gallery-count-3"></span>
+                    </div>
+                    <select class="palette-select palette-gallery-select" id="palette-gallery-select-3" aria-label="Palette for preview 4"></select>
+                    <div class="palette-gallery-canvas-wrap palette-gallery-viewport" id="palette-gallery-viewport-3" data-gallery-slot="3" tabindex="0" aria-label="Preview 4 canvas viewport">
+                        <canvas class="palette-gallery-canvas" id="palette-gallery-canvas-3" aria-label="Palette preview 4"></canvas>
+                        <span class="palette-gallery-viewport-hint">Drag to pan · wheel or pinch to zoom</span>
+                    </div>
+                    <div class="palette-gallery-zoom-controls" role="group" aria-label="Preview 4 zoom controls">
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="3" data-gallery-zoom="out" title="Zoom out preview 4" aria-label="Zoom out preview 4"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <span class="palette-gallery-zoom-level" id="palette-gallery-zoom-level-3">100%</span>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="3" data-gallery-zoom="reset" title="Reset preview 4 view" aria-label="Reset preview 4 view"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="palette-gallery-zoom-button" type="button" data-gallery-slot="3" data-gallery-zoom="in" title="Zoom in preview 4" aria-label="Zoom in preview 4"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="palette-gallery-card-select" type="button" data-gallery-slot="3" data-gallery-select="true"><i class="fas fa-check" aria-hidden="true"></i> Select palette</button>
+                    <div class="palette-gallery-swatches" id="palette-gallery-swatches-3" role="list" aria-label="Preview 4 palette colors"></div>
+                </article>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-confirm palette-gallery-select-current" id="palette-gallery-select-current" type="button"><i class="fas fa-check" aria-hidden="true"></i> Select</button>
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="palette-lab-modal" role="dialog" aria-modal="true" aria-labelledby="palette-lab-title">
+        <div class="modal-content palette-lab-content">
+            <div class="palette-lab-heading">
+                <div>
+                    <h3 id="palette-lab-title">Palette Lab</h3>
+                    <p class="modal-help" id="palette-lab-help">Preview this palette against the selected image without changing your project.</p>
+                </div>
+                <span class="palette-lab-badge" id="palette-lab-summary">0 layers</span>
+            </div>
+
+            <div class="palette-lab-tabs" id="palette-lab-tabs" role="tablist" aria-label="Palette Lab preview">
+                <button class="palette-lab-tab active" type="button" role="tab" aria-selected="true" data-palette-lab-preview="lab">Lab preview</button>
+                <button class="palette-lab-tab" type="button" role="tab" aria-selected="false" data-palette-lab-preview="original">Original</button>
+            </div>
+
+            <div class="palette-lab-preview-grid">
+                <section class="palette-lab-preview-card" aria-labelledby="palette-lab-image-title">
+                    <div class="palette-lab-card-heading">
+                        <div>
+                            <span class="palette-lab-eyebrow">IMAGE</span>
+                            <h4 id="palette-lab-image-title">Color-mapped preview</h4>
+                        </div>
+                        <span class="palette-lab-meta" id="palette-lab-image-meta"></span>
+                    </div>
+                    <div class="palette-lab-image-viewport" id="palette-lab-image-viewport" tabindex="0" aria-label="Palette Lab image viewport">
+                        <canvas id="palette-lab-image-canvas" aria-label="Palette Lab image preview"></canvas>
+                        <span class="palette-lab-empty" id="palette-lab-image-empty">No image layer available</span>
+                    </div>
+                    <div class="palette-lab-zoom-controls" role="group" aria-label="Palette Lab image zoom controls">
+                        <button class="palette-lab-zoom-button" id="palette-lab-zoom-out" type="button" title="Zoom out image" aria-label="Zoom out image"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                        <input class="palette-lab-zoom-level" id="palette-lab-zoom-level" type="text" value="100%" inputmode="decimal" aria-label="Image zoom percentage" title="Type a zoom percentage, then press Enter">
+                        <button class="palette-lab-zoom-button" id="palette-lab-zoom-reset" type="button" title="Reset image view" aria-label="Reset image view"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i></button>
+                        <button class="palette-lab-zoom-button" id="palette-lab-zoom-in" type="button" title="Zoom in image" aria-label="Zoom in image"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                </section>
+                <section class="palette-lab-preview-card" aria-labelledby="palette-lab-palette-title">
+                    <div class="palette-lab-card-heading">
+                        <div>
+                            <span class="palette-lab-eyebrow">PALETTE</span>
+                            <h4 id="palette-lab-palette-title">Original and edited colors</h4>
+                        </div>
+                        <span class="palette-lab-meta" id="palette-lab-palette-meta"></span>
+                    </div>
+                    <div class="palette-lab-strip-label"><span>Original</span><span id="palette-lab-original-label"></span></div>
+                    <div class="palette-lab-swatch-strip" id="palette-lab-original-swatches" role="list" aria-label="Original palette colors"></div>
+                    <div class="palette-lab-strip-label"><span>Lab preview</span><span id="palette-lab-transformed-label"></span></div>
+                    <div class="palette-lab-swatch-strip" id="palette-lab-transformed-swatches" role="list" aria-label="Edited palette colors"></div>
+                </section>
+            </div>
+
+            <div class="palette-lab-workbench">
+                <section class="palette-lab-layers-panel" aria-labelledby="palette-lab-layers-title">
+                    <div class="palette-lab-panel-heading">
+                        <div>
+                            <span class="palette-lab-eyebrow">STACK</span>
+                            <h4 id="palette-lab-layers-title">Palette layers</h4>
+                        </div>
+                        <div class="palette-lab-layer-actions">
+                            <button class="btn-small" id="palette-lab-add-blend" type="button"><i class="fas fa-fill-drip" aria-hidden="true"></i> Blend</button>
+                            <button class="btn-small" id="palette-lab-add-adjust" type="button"><i class="fas fa-sliders-h" aria-hidden="true"></i> Adjust</button>
+                        </div>
+                    </div>
+                    <p class="palette-lab-note">Layers affect every color in the palette from bottom to top.</p>
+                    <div class="palette-lab-layers-list" id="palette-lab-layers-list" role="list" aria-label="Palette Lab layers"></div>
+                </section>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-small palette-lab-reset" id="palette-lab-reset" type="button">Reset layers</button>
+                <button class="btn-cancel">Close</button>
+                <button class="btn-confirm" id="palette-lab-apply" type="button"><i class="fas fa-check" aria-hidden="true"></i> Apply palette</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="palette-export-modal" role="dialog" aria-modal="true" aria-labelledby="palette-export-title">
+        <div class="modal-content palette-export-content">
+            <h3 id="palette-export-title">Export Palette</h3>
+            <p class="modal-help" id="palette-export-summary">Choose a file format for this palette.</p>
+            <div class="palette-export-options" role="radiogroup" aria-label="Palette export format">
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="jasc" checked>
+                    <span class="palette-export-option-copy">
+                        <strong>JASC PAL</strong>
+                        <small>Photoshop, Paint Shop Pro, and other pixel editors</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="json">
+                    <span class="palette-export-option-copy">
+                        <strong>JSON</strong>
+                        <small>Portable palette data for web tools and scripts</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="json-oklch">
+                    <span class="palette-export-option-copy">
+                        <strong>JSON (OKLCH)</strong>
+                        <small>Per-color lightness, chroma, and hue values</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="hex-txt">
+                    <span class="palette-export-option-copy">
+                        <strong>Hex List (TXT)</strong>
+                        <small>One Hex color per line in palette order</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="gpl">
+                    <span class="palette-export-option-copy">
+                        <strong>GPL</strong>
+                        <small>GIMP palette format</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="png">
+                    <span class="palette-export-option-copy">
+                        <strong>PNG Swatches</strong>
+                        <small>Image swatches in the palette's current order</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="png-1px">
+                    <span class="palette-export-option-copy">
+                        <strong>PNG 1px Strip</strong>
+                        <small>One pixel-high strip for compact palette data</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="png-16x">
+                    <span class="palette-export-option-copy">
+                        <strong>PNG 16x Strip</strong>
+                        <small>16×16 pixel color blocks in a horizontal strip</small>
+                    </span>
+                </label>
+                <label class="palette-export-option">
+                    <input type="radio" name="palette-export-format" value="png-32x">
+                    <span class="palette-export-option-copy">
+                        <strong>PNG 32x Strip</strong>
+                        <small>32×32 pixel color blocks in a horizontal strip</small>
+                    </span>
+                </label>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="palette-export-confirm">Save Palette</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="palette-manager-modal" role="dialog" aria-modal="true" aria-labelledby="palette-manager-title">
+        <div class="modal-content palette-manager-content">
+            <h3 id="palette-manager-title">Manage Palette</h3>
+            <div class="form-group">
+                <label for="palette-manager-name">Palette name:</label>
+                <input type="text" id="palette-manager-name" maxlength="80" autocomplete="off">
+            </div>
+            <div class="palette-manager-toolbar">
+                <button class="btn-small" id="palette-manager-sort" type="button">Auto-sort by color</button>
+                <button class="btn-small" id="palette-manager-deduplicate" type="button">De-duplicate</button>
+                <div class="palette-manager-add">
+                    <label for="palette-manager-color">Add color:</label>
+                    <input type="color" id="palette-manager-color" value="#000000" aria-label="Color to add">
+                    <button class="btn-small" id="palette-manager-add" type="button">Add</button>
+                </div>
+            </div>
+            <div class="palette-manager-optimize">
+                <label for="palette-manager-target">Optimize to</label>
+                <input type="number" id="palette-manager-target" min="1" max="256" step="1" inputmode="numeric">
+                <span>colors</span>
+                <button class="btn-small" id="palette-manager-optimize" type="button">Auto-optimize</button>
+            </div>
+            <div class="palette-manager-group-toolbar">
+                <div class="palette-manager-group-layout">
+                    <label for="palette-manager-layout">Grouped display</label>
+                    <select id="palette-manager-layout" class="palette-select">
+                        <option value="flat">Single grid</option>
+                        <option value="rows">Separate rows (wrap)</option>
+                        <option value="columns">Separate columns</option>
+                    </select>
+                </div>
+                <div class="palette-manager-group-actions">
+                    <label for="palette-manager-group-name">Group selected as</label>
+                    <input type="text" id="palette-manager-group-name" maxlength="40" placeholder="Group name">
+                    <button class="btn-small" id="palette-manager-group" type="button">Group</button>
+                    <button class="btn-small" id="palette-manager-ungroup" type="button">Ungroup</button>
+                </div>
+            </div>
+            <div class="palette-manager-help">Star colors to keep during optimization. Drag colors to reorder them, or use the arrow buttons. Select colors above to group them and choose how groups are displayed.</div>
+            <div class="palette-manager-colors" id="palette-manager-colors" role="list" aria-label="Palette colors"></div>
+            <div class="modal-buttons">
+                <button class="btn-danger" id="palette-manager-delete" type="button" disabled>Delete Palette</button>
+                <button class="btn-cancel" id="palette-manager-cancel">Cancel</button>
+                <button class="btn-confirm" id="palette-manager-confirm">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="palette-shape-modal" role="dialog" aria-modal="true" aria-labelledby="palette-shape-title">
+        <div class="modal-content palette-shape-content">
+            <div class="palette-shape-heading">
+                <div>
+                    <h3 id="palette-shape-title">Shape Palette Colors</h3>
+                    <p class="modal-help">Colors inside a range are set to its target value. Hue stays the same. Values use OKLab: Lightness (L) is 0–1 and Chroma (C) is 0–0.4.</p>
+                </div>
+                <span class="palette-shape-badge" id="palette-shape-palette-name"></span>
+            </div>
+
+            <section class="palette-shape-group" aria-labelledby="palette-shape-lightness-title">
+                <div class="palette-shape-group-heading">
+                    <div>
+                        <h4 id="palette-shape-lightness-title">Lightness</h4>
+                        <p>Set the L value for matching colors.</p>
+                    </div>
+                    <button class="btn-small" type="button" data-palette-shape-add="lightness">+ Add range</button>
+                </div>
+                <div class="palette-shape-range-list" id="palette-shape-lightness-ranges"></div>
+            </section>
+
+            <section class="palette-shape-group" aria-labelledby="palette-shape-chroma-title">
+                <div class="palette-shape-group-heading">
+                    <div>
+                        <h4 id="palette-shape-chroma-title">Chroma</h4>
+                        <p>Set the C value for matching colors.</p>
+                    </div>
+                    <button class="btn-small" type="button" data-palette-shape-add="chroma">+ Add range</button>
+                </div>
+                <div class="palette-shape-range-list" id="palette-shape-chroma-ranges"></div>
+            </section>
+
+            <div class="palette-shape-summary" id="palette-shape-summary" role="status" aria-live="polite"></div>
+            <div class="palette-shape-footer">
+                <button class="btn-small" id="palette-shape-reset" type="button">Reset ranges</button>
+                <span>When ranges overlap, the first matching range wins.</span>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="palette-shape-confirm">Apply to Palette</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="color-harmony-modal" role="dialog" aria-modal="true" aria-labelledby="color-harmony-title">
+        <div class="modal-content color-harmony-content">
+            <h3 id="color-harmony-title">Color Harmony</h3>
+            <div class="harmony-controls">
+                <div class="harmony-select-row">
+                    <label for="harmony-type">Harmony</label>
+                    <select id="harmony-type" class="palette-select">
+                        <option value="complementary">Complementary</option>
+                        <option value="analogous">Analogous</option>
+                        <option value="triadic">Triadic</option>
+                        <option value="tetradic">Tetradic</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="split-complementary">Split-Complementary</option>
+                    </select>
+                </div>
+                <div class="harmony-key-row">
+                    <label for="harmony-key-color">Key color</label>
+                    <input type="color" id="harmony-key-color" value="#000000" aria-label="Harmony key color">
+                    <button class="btn-small" id="harmony-random-key" type="button">Random key</button>
+                </div>
+                <div class="harmony-sliders" aria-label="Adjust key color in OKHLC">
+                    <label class="harmony-slider">
+                        <span><span>Hue</span><output id="harmony-h-value">0°</output></span>
+                        <input type="range" id="harmony-h" min="0" max="359" step="1" value="0" aria-label="Key color hue">
+                    </label>
+                    <label class="harmony-slider">
+                        <span><span>Lightness</span><output id="harmony-l-value">0%</output></span>
+                        <input type="range" id="harmony-l" min="0" max="100" step="0.5" value="0" aria-label="Key color lightness">
+                    </label>
+                    <label class="harmony-slider">
+                        <span><span>Chroma</span><output id="harmony-c-value">0.000</output></span>
+                        <input type="range" id="harmony-c" min="0" max="40" step="0.2" value="0" aria-label="Key color chroma">
+                    </label>
+                </div>
+            </div>
+            <div class="harmony-preview-heading">
+                <span>Generated colors</span>
+                <span id="harmony-result-count" aria-live="polite">0 colors</span>
+            </div>
+            <div class="harmony-preview" id="harmony-preview" role="list" aria-label="Generated harmony colors"></div>
+            <div class="modal-buttons harmony-modal-buttons">
+                <button class="btn-cancel" type="button">Cancel</button>
+                <button class="btn-confirm" id="harmony-create-palette" type="button">Create Palette</button>
+                <button class="btn-confirm" id="harmony-replace-ramp" type="button">Replace Ramp Keys</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="brush-editor-modal" role="dialog" aria-modal="true" aria-labelledby="brush-editor-title">
+        <div class="modal-content brush-editor">
+            <div class="brush-editor-heading">
+                <h3 id="brush-editor-title">Brush Editor</h3>
+                <span id="brush-editor-dimensions" class="brush-editor-dimensions">16 × 16</span>
+            </div>
+            <div class="brush-editor-settings">
+                <div class="form-group">
+                    <label for="brush-editor-name">Name</label>
+                    <input type="text" id="brush-editor-name" maxlength="80" value="Custom Brush" autocomplete="off">
+                </div>
+                <div class="brush-editor-size-fields">
+                    <div class="form-group">
+                        <label for="brush-editor-width">Width</label>
+                        <input type="number" id="brush-editor-width" min="1" max="512" value="16" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="brush-editor-height">Height</label>
+                        <input type="number" id="brush-editor-height" min="1" max="512" value="16" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="brush-editor-anchor">Anchor</label>
+                        <select id="brush-editor-anchor" aria-label="Brush resize anchor">
+                            <option value="center">Center</option>
+                            <option value="top-left">Top left</option>
+                            <option value="top">Top</option>
+                            <option value="top-right">Top right</option>
+                            <option value="left">Left</option>
+                            <option value="right">Right</option>
+                            <option value="bottom-left">Bottom left</option>
+                            <option value="bottom">Bottom</option>
+                            <option value="bottom-right">Bottom right</option>
+                        </select>
+                    </div>
+                    <button class="btn-small" id="brush-editor-new" type="button">New</button>
+                    <button class="btn-small" id="brush-editor-resize" type="button">Resize</button>
+                </div>
+            </div>
+            <div id="brush-editor-validation" class="brush-editor-validation" role="alert" aria-live="polite"></div>
+            <div class="brush-editor-canvas">
+                <canvas id="brush-editor" width="16" height="16" aria-label="Custom brush canvas"></canvas>
+            </div>
+            <div class="brush-editor-tools">
+                <button class="brush-editor-tool active" data-tool="pencil">Pencil</button>
+                <button class="brush-editor-tool" data-tool="fill">Fill</button>
+                <button class="brush-editor-tool" data-tool="eraser">Eraser</button>
+                <button class="brush-editor-tool" data-tool="select">Select</button>
+                <button class="brush-editor-tool" data-tool="clear">Clear</button>
+                <button class="brush-editor-tool" data-tool="invert">Invert</button>
+                <button class="btn-small" id="brush-editor-undo" type="button" aria-label="Undo brush edit">Undo</button>
+                <button class="btn-small" id="brush-editor-redo" type="button" aria-label="Redo brush edit">Redo</button>
+            </div>
+            <div class="brush-editor-panels">
+                <section class="brush-editor-panel" aria-labelledby="brush-layers-title">
+                    <div class="brush-editor-panel-heading">
+                        <h4 id="brush-layers-title">Layers</h4>
+                        <div>
+                            <button class="btn-small" id="brush-layer-add" type="button">Add</button>
+                            <button class="btn-small" id="brush-layer-delete" type="button">Delete</button>
+                        </div>
+                    </div>
+                    <div id="brush-editor-layers" class="brush-editor-list" role="list" aria-label="Brush layers"></div>
+                </section>
+                <section class="brush-editor-panel" aria-labelledby="brush-frames-title">
+                    <div class="brush-editor-panel-heading">
+                        <h4 id="brush-frames-title">Frames</h4>
+                        <div>
+                            <button class="btn-small" id="brush-frame-add" type="button">Add</button>
+                            <button class="btn-small" id="brush-frame-delete" type="button">Delete</button>
+                        </div>
+                    </div>
+                    <div id="brush-editor-frames" class="brush-editor-list" role="list" aria-label="Brush frames"></div>
+                </section>
+            </div>
+            <div class="brush-editor-capture">
+                <button class="btn-small" id="brush-add-current-layer" type="button">Add Current Layer</button>
+                <button class="btn-small" id="brush-add-current-frame" type="button">Add Current Frame</button>
+                <label><input type="checkbox" id="brush-capture-selection"> Use active selection bounds</label>
+            </div>
+            <div class="brush-editor-exports">
+                <button class="btn-small" id="brush-export-png" type="button">Export PNG</button>
+                <button class="btn-small" id="brush-export-json" type="button">Export JSON</button>
+                <span id="brush-editor-status" class="brush-editor-status" role="status"></span>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="save-brush">Save Brush</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="text-input-modal" role="dialog" aria-modal="true" aria-labelledby="text-modal-title">
+        <div class="modal-content">
+            <h3 id="text-modal-title">Add Text</h3>
+            <div class="form-group">
+                <label for="text-input-value">Text:</label>
+                <input type="text" id="text-input-value" placeholder="Enter text">
+            </div>
+            <div class="form-group">
+                <label for="text-input-size">Font Size:</label>
+                <input type="number" id="text-input-size" value="8" min="4" max="64">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="text-input-confirm">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="rename-layer-modal" role="dialog" aria-modal="true" aria-labelledby="rename-layer-title">
+        <div class="modal-content">
+            <h3 id="rename-layer-title">Rename Layer</h3>
+            <div class="form-group">
+                <label for="rename-layer-input">Layer name:</label>
+                <input type="text" id="rename-layer-input" maxlength="120" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="form-group">
+                <label for="rename-layer-opacity">Opacity:</label>
+                <div class="layer-opacity-editor">
+                    <input type="range" id="rename-layer-opacity" min="0" max="100" step="1" value="100" aria-label="Layer opacity percentage">
+                    <input type="number" id="rename-layer-opacity-value" min="0" max="100" step="1" value="100" inputmode="numeric" aria-label="Layer opacity percentage value">
+                    <span aria-hidden="true">%</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="rename-layer-color">Layer color:</label>
+                <input type="color" id="rename-layer-color" value="#3498db" aria-label="Layer list color">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="rename-layer-confirm">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="scale-modal" role="dialog" aria-modal="true" aria-labelledby="scale-modal-title">
+        <div class="modal-content">
+            <h3 id="scale-modal-title">Scale Canvas (resample)</h3>
+            <p class="modal-help">Scales all pixel data to the new dimensions (resampling).</p>
+            <div class="form-group">
+                <label for="scale-width">New Width:</label>
+                <input type="number" id="scale-width" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="scale-height">New Height:</label>
+                <input type="number" id="scale-height" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="scale-method">Resampling:</label>
+                <select id="scale-method">
+                    <option value="nearest">Nearest Neighbor</option>
+                    <option value="bicubic">Bicubic + Palette Dither</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="scale-dither">Dithering:</label>
+                <select id="scale-dither" data-dither-control>
+                    <option value="none">None (nearest palette color)</option>
+                    <option value="bayer4">Bayer 4×4</option>
+                    <option value="bayer8">Bayer 8×8</option>
+                    <option value="error-diffusion">Smooth Error Diffusion</option>
+                    <option value="floyd-steinberg">Floyd-Steinberg</option>
+                    <option value="atkinson">Atkinson</option>
+                    <option value="jarvis-judice-ninke">Jarvis-Judice-Ninke</option>
+                    <option value="stucki">Stucki</option>
+                    <option value="burkes">Burkes</option>
+                    <option value="sierra">Sierra</option>
+                    <option value="sierra-lite">Sierra Lite</option>
+                </select>
+                <small class="form-hint" id="scale-dither-hint">Bicubic scaling maps colors to the active palette.</small>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="scale-confirm">Scale</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="transform-scope-modal" role="dialog" aria-modal="true" aria-labelledby="transform-scope-title">
+        <div class="modal-content transform-scope-content">
+            <h3 id="transform-scope-title">Transform Scope</h3>
+            <p class="modal-help">Choose what the transform should affect.</p>
+            <div class="transform-scope-options" role="group" aria-label="Transform scope">
+                <button type="button" class="transform-scope-option" data-scope="layer-frame">
+                    <strong>Current layer / frame</strong>
+                    <small>Transform the selected layer in the current animation frame only.</small>
+                </button>
+                <button type="button" class="transform-scope-option" data-scope="frame">
+                    <strong>Current frame</strong>
+                    <small>Transform every layer in the current animation frame.</small>
+                </button>
+                <button type="button" class="transform-scope-option" data-scope="project">
+                    <strong>Entire project</strong>
+                    <small>Transform every layer across every animation frame.</small>
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="invert-scope-modal" role="dialog" aria-modal="true" aria-labelledby="invert-scope-title">
+        <div class="modal-content transform-scope-content">
+            <h3 id="invert-scope-title">Invert Palette Colors</h3>
+            <p class="modal-help">Swap the two colors in the active palette across:</p>
+            <div class="transform-scope-options" role="group" aria-label="Invert scope">
+                <button type="button" class="transform-scope-option invert-scope-option" data-scope="layer-frame">
+                    <strong>Frame Layer</strong>
+                    <small>Only the selected layer in the current frame.</small>
+                </button>
+                <button type="button" class="transform-scope-option invert-scope-option" data-scope="frame">
+                    <strong>Frame</strong>
+                    <small>Every layer in the current frame.</small>
+                </button>
+                <button type="button" class="transform-scope-option invert-scope-option" data-scope="project">
+                    <strong>Project</strong>
+                    <small>Every layer across every frame.</small>
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="rgb-invert-scope-modal" role="dialog" aria-modal="true" aria-labelledby="rgb-invert-scope-title">
+        <div class="modal-content transform-scope-content">
+            <h3 id="rgb-invert-scope-title">RGB Invert Scope</h3>
+            <p class="modal-help">Choose what RGB Invert should affect:</p>
+            <div class="transform-scope-options" role="group" aria-label="RGB Invert scope">
+                <button type="button" class="transform-scope-option rgb-invert-scope-option" data-scope="layer-frame">
+                    <strong>Frame Layer</strong>
+                    <small>Only the selected layer in the current frame.</small>
+                </button>
+                <button type="button" class="transform-scope-option rgb-invert-scope-option" data-scope="frame">
+                    <strong>Frame</strong>
+                    <small>Every layer in the current frame.</small>
+                </button>
+                <button type="button" class="transform-scope-option rgb-invert-scope-option" data-scope="project">
+                    <strong>Project</strong>
+                    <small>Every layer across every frame.</small>
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="offset-modal" role="dialog" aria-modal="true" aria-labelledby="offset-modal-title">
+        <div class="modal-content">
+            <h3 id="offset-modal-title">Offset Canvas</h3>
+            <p class="modal-help">Positive X moves right and positive Y moves down. Values wrap around the canvas edges.</p>
+            <div class="form-group">
+                <label for="offset-modal-x">Horizontal (X):</label>
+                <input type="number" id="offset-modal-x" value="0" step="1" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label for="offset-modal-y">Vertical (Y):</label>
+                <input type="number" id="offset-modal-y" value="0" step="1" inputmode="numeric">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="offset-confirm">Apply Offset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="remove-parts-modal" role="dialog" aria-modal="true" aria-labelledby="remove-parts-title">
+        <div class="modal-content">
+            <h3 id="remove-parts-title">Remove from Frame</h3>
+            <p class="modal-help">Clear columns, rows, or individual pixels from the active layer in the current frame.</p>
+            <div class="form-group">
+                <label for="remove-parts-amount">Amount:</label>
+                <input type="number" id="remove-parts-amount" value="1" min="1" step="1" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label for="remove-parts-unit">Remove:</label>
+                <select id="remove-parts-unit">
+                    <option value="columns">Columns</option>
+                    <option value="rows">Rows</option>
+                    <option value="pixels">Pixels</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="remove-parts-location">From:</label>
+                <select id="remove-parts-location">
+                    <option value="left">Left</option>
+                    <option value="top">Top</option>
+                    <option value="right">Right</option>
+                    <option value="bottom">Bottom</option>
+                    <option value="middle">Middle</option>
+                    <option value="random">Random point</option>
+                </select>
+                <small class="form-hint" id="remove-parts-location-hint">For columns and rows, only the relevant direction options are available.</small>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="remove-parts-confirm">Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resize-modal" role="dialog" aria-modal="true" aria-labelledby="resize-modal-title">
+        <div class="modal-content">
+            <h3 id="resize-modal-title">Resize Canvas (no resample)</h3>
+            <p class="modal-help">Adds or removes transparent space without resampling pixel data.</p>
+            <div class="form-group">
+                <label for="resize-width">New Width:</label>
+                <input type="number" id="resize-width" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="resize-height">New Height:</label>
+                <input type="number" id="resize-height" value="32" min="1" max="1024">
+            </div>
+            <div class="form-group">
+                <label for="resize-anchor">Anchor:</label>
+                <select id="resize-anchor">
+                    <option value="top-left">Top-Left</option>
+                    <option value="top-center">Top-Center</option>
+                    <option value="top-right">Top-Right</option>
+                    <option value="middle-left">Middle-Left</option>
+                    <option value="middle-center">Middle-Center</option>
+                    <option value="middle-right">Middle-Right</option>
+                    <option value="bottom-left">Bottom-Left</option>
+                    <option value="bottom-center">Bottom-Center</option>
+                    <option value="bottom-right">Bottom-Right</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="resize-confirm">Resize</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-content">
+            <h3 id="settings-title">Settings</h3>
+            <div class="form-group">
+                <label for="setting-project-name">Project name:</label>
+                <input type="text" id="setting-project-name" maxlength="120" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="setting-author">Author:</label>
+                <input type="text" id="setting-author" maxlength="200" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="setting-copyright">Copyright:</label>
+                <input type="text" id="setting-copyright" maxlength="300">
+            </div>
+            <div class="form-group">
+                <label for="setting-license">License:</label>
+                <input type="text" id="setting-license" maxlength="200">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-autosave" checked>
+                    Enable auto-save (every 30s)
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-grid-default" checked>
+                    Show grid by default
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-show-rulers" checked>
+                    Show canvas rulers
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-dark-mode">
+                    Use dark mode
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-cursor-crosshair" checked>
+                    Use crosshair cursor on canvas
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-pressure">
+                    Use pen pressure for brush size
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="setting-confirm-deletions" checked>
+                    Confirm deletion of frames, layers, brushes, and palettes
+                </label>
+            </div>
+            <div class="form-group">
+                <label for="setting-max-history">Max undo history:</label>
+                <input type="number" id="setting-max-history" value="50" min="10" max="200">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Cancel</button>
+                <button class="btn-confirm" id="settings-confirm">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+        <div class="modal-content shortcuts-content">
+            <h3 id="shortcuts-title">Keyboard Shortcuts</h3>
+            <div class="shortcuts-grid">
+                <div class="shortcut-section">
+                    <h4>Tools</h4>
+                    <div class="shortcut-row"><span>Pencil</span><kbd>P</kbd></div>
+                    <div class="shortcut-row"><span>Eraser</span><kbd>E</kbd></div>
+                    <div class="shortcut-row"><span>Fill Bucket</span><kbd>G</kbd></div>
+                    <div class="shortcut-row"><span>Eyedropper</span><kbd>I</kbd></div>
+                    <div class="shortcut-row"><span>Color Picker Delete</span><kbd>D</kbd></div>
+                    <div class="shortcut-row"><span>Line</span><kbd>L</kbd></div>
+                    <div class="shortcut-row"><span>Rectangle</span><kbd>R</kbd></div>
+                    <div class="shortcut-row"><span>Circle</span><kbd>C</kbd></div>
+                    <div class="shortcut-row"><span>Select</span><kbd>S</kbd></div>
+                    <div class="shortcut-row"><span>Magic Wand</span><kbd>W</kbd></div>
+                    <div class="shortcut-row"><span>Text</span><kbd>T</kbd></div>
+                    <div class="shortcut-row"><span>Move</span><kbd>M</kbd></div>
+                    <div class="shortcut-row"><span>Transform</span><kbd>Q</kbd></div>
+                    <div class="shortcut-row"><span>Skew</span><kbd>K</kbd></div>
+                    <div class="shortcut-row"><span>Pan Canvas</span><kbd>H</kbd></div>
+                    <div class="shortcut-row"><span>Marquee Zoom</span><kbd>Z</kbd></div>
+                </div>
+                <div class="shortcut-section">
+                    <h4>Actions</h4>
+                    <div class="shortcut-row"><span>Add Frame</span><kbd>Ctrl/Cmd+M</kbd></div>
+                    <div class="shortcut-row"><span>Delete Frame</span><kbd>Ctrl/Cmd+H</kbd></div>
+                    <div class="shortcut-row"><span>Add Layer (current frame)</span><kbd>Ctrl/Cmd+Shift+M</kbd></div>
+                    <div class="shortcut-row"><span>Delete Layer (current frame)</span><kbd>Ctrl/Cmd+Shift+H</kbd></div>
+                    <div class="shortcut-row"><span>Undo</span><kbd>Ctrl+Z</kbd></div>
+                    <div class="shortcut-row"><span>Redo</span><kbd>Ctrl+Y</kbd></div>
+                    <div class="shortcut-row"><span>Repeat Operation</span><kbd>Ctrl+Shift+R</kbd></div>
+                    <div class="shortcut-row"><span>Save</span><kbd>Ctrl+S</kbd></div>
+                    <div class="shortcut-row"><span>Copy</span><kbd>Ctrl+C</kbd></div>
+                    <div class="shortcut-row"><span>Cut</span><kbd>Ctrl+X</kbd></div>
+                    <div class="shortcut-row"><span>Paste</span><kbd>Ctrl+V</kbd></div>
+                    <div class="shortcut-row"><span>Fill Selection</span><kbd>Insert</kbd></div>
+                    <div class="shortcut-row"><span>Clear Selection</span><kbd>Delete</kbd></div>
+                    <div class="shortcut-row"><span>Select All</span><kbd>Ctrl+A</kbd></div>
+                    <div class="shortcut-row"><span>Apply / Cancel Transform</span><kbd>Enter</kbd> / <kbd>Esc</kbd></div>
+                    <div class="shortcut-row"><span>Nudge Transform</span><kbd>Arrows</kbd></div>
+                    <div class="shortcut-row"><span>Zoom In</span><kbd>Ctrl++</kbd></div>
+                    <div class="shortcut-row"><span>Zoom Out</span><kbd>Ctrl+-</kbd></div>
+                    <div class="shortcut-row"><span>Fit to View</span><kbd>Ctrl+0</kbd></div>
+                    <div class="shortcut-row"><span>Toggle Grid</span><kbd>`</kbd></div>
+                    <div class="shortcut-row"><span>Play/Pause</span><kbd>Space</kbd></div>
+                    <div class="shortcut-row"><span>Frame bookmark 1–9</span><kbd>Alt+1–9</kbd></div>
+                    <div class="shortcut-row"><span>Swap Colors</span><kbd>X</kbd></div>
+                    <div class="shortcut-row"><span>Clear Canvas</span><kbd>Shift+Del</kbd></div>
+                    <div class="shortcut-row"><span>Shortcuts</span><kbd>?</kbd></div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-confirm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+        <div class="modal-content history-content">
+            <h3 id="history-title">History</h3>
+            <div class="history-list" id="history-list" role="list" aria-label="Undo history"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="modal-content about-content">
+            <h3 id="about-title">About Pixely Studio</h3>
+            <div id="about-details" class="about-details" aria-live="polite">
+                <p class="modal-help">Loading app information…</p>
+            </div>
+            <div class="about-license">
+                <h4>License</h4>
+                <p>MIT License. Copyright © 2026, Raymond Curtis Dukes, based on the CC0 public domain project of same name by Raymond Curtis Dukes with some updates by WebSim user @feather. The CC0 project was started in 2024 or early 2025, having several forks and project histories as recorded on WebSim.com.</p>
+                <p>The last CC0 version was WebSim project v95.</p>
+                <ul class="about-social">
+                    <li><a href="https://websim.com/@RaymondDukes706/pixely-studio" target="_blank" rel="noopener noreferrer">WebSim project</a></li>
+                    <li><a href="https://www.patreon.com/cw/RaymondDukes" target="_blank" rel="noopener noreferrer">Patreon</a></li>
+                </ul>
+                <pre class="about-license-text">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="modal-content welcome-content">
+            <h3 id="welcome-title">Welcome to Pixely Studio</h3>
+            <p class="welcome-text">A professional browser-based pixel art editor. Pick a template to get started:</p>
+            <div class="welcome-templates">
+                <button class="welcome-template" data-w="16" data-h="16">
+                    <div class="welcome-template-preview" style="--w:16;--h:16"></div>
+                    <span>16×16</span>
+                    <small>Icon</small>
+                </button>
+                <button class="welcome-template" data-w="32" data-h="32">
+                    <div class="welcome-template-preview" style="--w:32;--h:32"></div>
+                    <span>32×32</span>
+                    <small>Sprite</small>
+                </button>
+                <button class="welcome-template" data-w="64" data-h="64">
+                    <div class="welcome-template-preview" style="--w:64;--h:64"></div>
+                    <span>64×64</span>
+                    <small>Tile</small>
+                </button>
+                <button class="welcome-template" data-w="16" data-h="24">
+                    <div class="welcome-template-preview" style="--w:16;--h:24"></div>
+                    <span>16×24</span>
+                    <small>Character</small>
+                </button>
+                <button class="welcome-template" data-w="32" data-h="64">
+                    <div class="welcome-template-preview" style="--w:32;--h:64"></div>
+                    <span>32×64</span>
+                    <small>Hero</small>
+                </button>
+                <button class="welcome-template" id="welcome-blank" data-w="0" data-h="0">
+                    <div class="welcome-template-preview blank"></div>
+                    <span>Custom</span>
+                    <small>Set size</small>
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-confirm" id="welcome-continue">Continue with current</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile bottom toolbar -->
+    <nav class="mobile-bottom-bar mobile-only" aria-label="Quick tools">
+        <button class="mobile-tool active" data-tool="pencil" title="Pencil — long-press for draw modes" aria-label="Pencil"><i class="fas fa-pencil-alt" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="eraser" title="Eraser — long-press for marquee delete" aria-label="Eraser"><i class="fas fa-eraser" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="bucket" title="Fill" aria-label="Fill"><i class="fas fa-fill-drip" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="eyedropper" title="Pick" aria-label="Pick"><i class="fas fa-eye-dropper" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="color-picker" title="Delete Color — long-press for more" aria-label="Delete all pixels of picked color" aria-haspopup="menu"><span class="tool-icon-combo" aria-hidden="true"><i class="fas fa-eye-dropper"></i><i class="fas fa-minus tool-icon-minus"></i></span></button>
+        <button class="mobile-tool" data-tool="line" title="Line" aria-label="Line"><i class="fas fa-slash" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="rectangle" title="Rect" aria-label="Rectangle"><i class="far fa-square" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="circle" title="Circle" aria-label="Circle"><i class="far fa-circle" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="select" title="Select" aria-label="Rectangle select"><i class="fas fa-vector-square" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="move" title="Move" aria-label="Move layer content"><i class="fas fa-arrows-alt" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="pan" title="Pan" aria-label="Pan canvas"><i class="fas fa-hand-paper" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="marquee-zoom" title="Marquee Zoom" aria-label="Marquee zoom"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="undo" title="Undo" aria-label="Undo"><i class="fas fa-undo" aria-hidden="true"></i></button>
+        <button class="mobile-tool" data-tool="redo" title="Redo" aria-label="Redo"><i class="fas fa-redo" aria-hidden="true"></i></button>
+    </nav>
+
+    <!-- Keep this input outside hidden modals: iOS Safari can reject a
+         programmatic click on an input inside a display:none ancestor. -->
+    <input type="file" id="import-palette" class="file-input-visually-hidden" aria-label="Import palette file" accept=".pal,.gpl,.json,text/plain,application/json,application/octet-stream">
+    <input type="file" id="hidden-file-input" aria-label="Open image or project file" style="display:none" accept="image/*,.json,.pal,.gpl,application/json,text/plain,application/octet-stream" multiple>
+    <input type="file" id="import-reference" aria-label="Import reference image" style="display:none" accept="image/*">
+    <input type="file" id="import-brush" aria-label="Import brush image" style="display:none" accept="image/*,.json">
+
+    <div id="palette-context-menu" class="palette-context-menu" role="menu" aria-hidden="true">
+        <button type="button" id="palette-remove-color" role="menuitem">Remove color</button>
+        <button type="button" id="palette-move-left" role="menuitem">Move left</button>
+        <button type="button" id="palette-move-right" role="menuitem">Move right</button>
+        <button type="button" id="palette-move-beginning" role="menuitem">Move to beginning</button>
+        <button type="button" id="palette-move-end" role="menuitem">Move to end</button>
+    </div>
+    <div id="tool-context-menu" class="tool-context-menu" role="menu" aria-hidden="true">
+        <button type="button" id="marquee-color-delete-tool" role="menuitem">
+            <i class="fas fa-vector-square" aria-hidden="true"></i>
+            Marquee Color Select &amp; Delete
+        </button>
+        <button type="button" id="marquee-delete-tool" role="menuitem" hidden>
+            <i class="fas fa-eraser" aria-hidden="true"></i>
+            Marquee Delete
+        </button>
+        <button type="button" id="pencil-draw-xy" data-pencil-axis="free" role="menuitem" hidden>
+            <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+            Draw X and Y
+        </button>
+        <button type="button" id="pencil-draw-x" data-pencil-axis="horizontal" role="menuitem" hidden>
+            <i class="fas fa-arrows-alt-h" aria-hidden="true"></i>
+            Draw along X
+        </button>
+        <button type="button" id="pencil-draw-y" data-pencil-axis="vertical" role="menuitem" hidden>
+            <i class="fas fa-arrows-alt-v" aria-hidden="true"></i>
+            Draw along Y
+        </button>
+    </div>
+
+    <!-- Vanilla JS modules loaded in order (no build step) -->
+    <script src="utils.js"></script>
+    <script src="palettes.js"></script>
+    <script src="palette-extractor.js"></script>
+    <script src="version.js"></script>
+    <script src="project-guard.js"></script>
+    <script src="js/app/01-constants.js"></script>
+    <script src="js/app/02-studio-init.js"></script>
+    <script src="js/app/03-canvas-setup.js"></script>
+    <script src="js/app/04-rulers-guides.js"></script>
+    <script src="js/app/05-grid-drawing.js"></script>
+    <script src="js/app/06-frame-views.js"></script>
+    <script src="js/app/07-event-setup.js"></script>
+    <script src="js/app/08-color-controls.js"></script>
+    <script src="js/app/09-palette-controls.js"></script>
+    <script src="js/app/10-toolbar-events.js"></script>
+    <script src="js/app/11-import-events.js"></script>
+    <script src="js/app/12-keyboard-modals.js"></script>
+    <script src="js/app/13-menus.js"></script>
+    <script src="js/app/14-pointer-events.js"></script>
+    <script src="js/app/15-brush-drawing.js"></script>
+    <script src="js/app/16-shape-drawing.js"></script>
+    <script src="js/app/17-special-tools.js"></script>
+    <script src="js/app/18-move-selection.js"></script>
+    <script src="js/app/19-text-symmetry-picking.js"></script>
+    <script src="js/app/20-color-targeting.js"></script>
+    <script src="js/app/21-palette-gallery.js"></script>
+    <script src="js/app/22-palette-lab.js"></script>
+    <script src="js/app/23-palette-lab-viewport.js"></script>
+    <script src="js/app/24-color-harmony.js"></script>
+    <script src="js/app/25-palette-groups.js"></script>
+    <script src="js/app/26-replace-color.js"></script>
+    <script src="js/app/27-apply-palette.js"></script>
+    <script src="js/app/28-palette-manager.js"></script>
+    <script src="js/app/29-palette-sorting.js"></script>
+    <script src="js/app/30-palette-export.js"></script>
+    <script src="js/app/31-palette-import-history.js"></script>
+    <script src="js/app/32-layers.js"></script>
+    <script src="js/app/33-layers-frames.js"></script>
+    <script src="js/app/34-frame-management.js"></script>
+    <script src="js/app/35-frame-manage-dialog.js"></script>
+    <script src="js/app/36-timeline.js"></script>
+    <script src="js/app/37-effects-invert.js"></script>
+    <script src="js/app/38-effects-recording.js"></script>
+    <script src="js/app/39-effects-stack.js"></script>
+    <script src="js/app/40-effects-settings.js"></script>
+    <script src="js/app/41-effects-filters.js"></script>
+    <script src="js/app/42-scale.js"></script>
+    <script src="js/app/43-dither-resize.js"></script>
+    <script src="js/app/44-adjustments-zoom.js"></script>
+    <script src="js/app/45-clear-brush-setup.js"></script>
+    <script src="js/app/46-brush-editor.js"></script>
+    <script src="js/app/47-brush-library.js"></script>
+    <script src="js/app/48-color-ramps.js"></script>
+    <script src="js/app/49-image-import.js"></script>
+    <script src="js/app/50-image-open.js"></script>
+    <script src="js/app/51-manual-color-mapping.js"></script>
+    <script src="js/app/52-project-load.js"></script>
+    <script src="js/app/53-export-metadata.js"></script>
+    <script src="js/app/54-export-images.js"></script>
+    <script src="js/app/55-project-storage.js"></script>
+    <script src="js/app/56-ui-toasts-keys.js"></script>
+    <script src="js/app/57-extra-features.js"></script>
+    <script src="js/app/58-boot.js"></script>
+    <script src="gifEncoder.js"></script>
+    <script src="zip.js"></script>
+    <script src="i18n.js"></script>
+</body>
+</html>

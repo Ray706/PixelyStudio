@@ -1,0 +1,12 @@
+{
+  "name": "pixely-studio",
+  "private": true,
+  "description": "Pixely Studio pixel art editor. No build step; tests use Node built-ins only.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test 'tests/*.test.js'"
+  },
+  "engines": {
+    "node": ">=21"
+  }
+}
