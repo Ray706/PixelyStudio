@@ -252,7 +252,7 @@ Press `?` in the app to see this list at any time.
 
 ## License
 
-Pixely Studio is released under the MIT License. See [`LICENSE`](LICENSE) for the full text and copyright notice. Earlier releases of Pixely Studio were CC0 (public domain); the last CC0 version was WebSim project v95.
+Pixely Studio releases from v97 onward, including this v100 release, are licensed under the MIT License. See [`LICENSE`](LICENSE) for the full text and copyright notice.
 
 - WebSim project: https://websim.com/@RaymondDukes706/pixely-studio
 - Patreon: https://www.patreon.com/cw/RaymondDukes
