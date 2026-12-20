@@ -256,7 +256,7 @@ Press `?` in the app to see this list at any time.
 - **localStorage** is wrapped in try/catch — Safari private mode throws on write attempts, so the app degrades gracefully (auto-save is skipped).
 
 ## Development
-Pixely Studio has been available for public download since September 2026 through WebSim.com. The predecessor Palettizer projects have been available for download under MIT license since 2025.
+Pixely Studio has been available for public download since September 2026 through WebSim.com. The predecessor Palettizer projects have been available for download under MIT license since at least 2025.
 
 Pixely Studio is based on the PixelCraft Studio project (2025, by Raymond Curtis Dukes), and Image Palettizer Pro (2025, Raymond Curtis Dukes) {which itself is based on Image Palettizer (2025?, Raymond Curtis Dukes), Image Palettizer n2 (2025?, Raymond Curtis Dukes), and another "Image Palettizer" project (2024?, Raymond Curtis Dukes).} 
 
