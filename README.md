@@ -266,6 +266,16 @@ Some early development dates may have been lost or overwritten prior to 2025 sin
 
 Many different AI were utilized during development of the palettizer functionality, probably starting with Codex or ChatGPT, then the bulk of the Pixel Craft coding by Anthropic Claude 3.5 and later, prior to using Google Gemini models, and finally WebSim Agent versions (without model information) during recent development of Pixely Studio.
 
+https://websim.com/@RaymondDukes706/pixely-studio
+https://websim.com/@RaymondDukes706/pixely-studio-2
+https://websim.com/@RaymondDukes706/pixely-studio-3
+https://websim.com/@RaymondDukes706/pixely-studio-4
+
+https://websim.com/@RaymondDukes706/image-palettizer-pro
+https://websim.com/@RaymondDukes706/image-palettizer-4
+https://websim.com/@RaymondDukes706/image-palettizer-3
+https://websim.com/@RaymondDukes706/image-palettizer-2
+
 ## License
 
 Pixely Studio releases from v97 onward, including this v100 release, are licensed under the MIT License. See [`LICENSE`](LICENSE) for the full text and copyright notice.
