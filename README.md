@@ -271,6 +271,9 @@ https://websim.com/@RaymondDukes706/pixely-studio-2
 https://websim.com/@RaymondDukes706/pixely-studio-3
 https://websim.com/@RaymondDukes706/pixely-studio-4
 
+https://websim.com/@RaymondDukes706/pixelcraft-studio-professional-pixel-art-editor-2
+https://websim.com/@RaymondDukes706/pixelcraft-studio-professional-pixel-art-editor
+
 https://websim.com/@RaymondDukes706/image-palettizer-pro
 https://websim.com/@RaymondDukes706/image-palettizer-4
 https://websim.com/@RaymondDukes706/image-palettizer-3
