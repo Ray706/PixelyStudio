@@ -255,6 +255,17 @@ Press `?` in the app to see this list at any time.
 - **iOS Safari:** `viewport-fit=cover` and `env(safe-area-inset-*)` ensure the app respects notches and home indicators. `apple-mobile-web-app-capable` enables standalone mode when added to home screen.
 - **localStorage** is wrapped in try/catch — Safari private mode throws on write attempts, so the app degrades gracefully (auto-save is skipped).
 
+## Development
+Pixely Studio has been available for public download since September 2026 through WebSim.com. The predecessor Palettizer projects have been available for download under MIT license since 2025.
+
+Pixely Studio is based on the PixelCraft Studio project (2025, by Raymond Curtis Dukes), and Image Palettizer Pro (2025, Raymond Curtis Dukes) {which itself is based on Image Palettizer (2025?, Raymond Curtis Dukes), Image Palettizer n2 (2025?, Raymond Curtis Dukes), and another "Image Palettizer" project (2024?, Raymond Curtis Dukes).} 
+
+The first palettizer project is probably from 2024 or 2023, likely loaded from Codex manually. I don't believe any of the original code survived subsequent revisions.
+
+Some early development dates may have been lost or overwritten prior to 2025 since there have been some platform migrations and upgrades on WebSim, which was the primary repository and hosting platform prior to December 2026.
+
+Many different AI were utilized during development of the palettizer functionality, probably starting with Codex or ChatGPT, then the bulk of the Pixel Craft coding by Anthropic Claude 3.5 and later, prior to using Google Gemini models, and finally WebSim Agent versions (without model information) during recent development of Pixely Studio.
+
 ## License
 
 Pixely Studio releases from v97 onward, including this v100 release, are licensed under the MIT License. See [`LICENSE`](LICENSE) for the full text and copyright notice.
@@ -268,7 +279,7 @@ Bundled third-party material keeps its own licence. See [`THIRD-PARTY-NOTICES.md
 
 App release 2.13; project file format 2.3 (both in `version.js`). See `tasks.md` for the full change log and audit history. The WebSim project is v100. Additional revisions exist in forked Premium and Pro versions, but all revisions have been merged back in before v96.
 
-The change log is available at: 
+The Pixely Studio change log listing changes since 2026/09/07 is available at: 
 https://www.patreon.com/RaymondDukes/posts/pixely-studio-168907131
 
 The prompt and project history can be found at:
