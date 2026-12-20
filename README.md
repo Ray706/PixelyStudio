@@ -1,6 +1,8 @@
 # Pixely Studio
 
-A professional browser-based pixel art editor. No build step, no server, no database — just open `index.html` in any modern browser.
+A professional browser-based mobile-first pixel art editor. No build step, no server, no database — just open `index.html` in any modern browser.
+
+![Editor screenshot](docs/screenshots/IMG_0930.jpeg)
 
 ## Quick Start
 
@@ -117,6 +119,9 @@ Toggle an on-canvas reference overlay (default 30% opacity) to trace or match ag
 - Animated marching-ants selection outline
 - Selection-aware fill and clear
 - Drag-to-reorder layers
+
+![Editor screenshot](docs/screenshots/IMG_1305.jpeg)
+![Editor screenshot](docs/screenshots/IMG_1306.jpeg)
 
 ### Animation
 - Multi-frame timeline with thumbnails
